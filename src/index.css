@@ -133,6 +133,7 @@
   }
 
   body {
+    zoom: 80%;
     font-family: var(--font-sans);
     background-color: var(--surface-canvas);
     color: var(--text-primary);

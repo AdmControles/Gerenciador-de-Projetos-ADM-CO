@@ -569,7 +569,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row portal-canvas">
+    <div className="min-h-[125vh] md:h-[125vh] md:overflow-hidden flex flex-col md:flex-row portal-canvas">
       {logsBackendError && (
         <div
           role="alert"
@@ -607,7 +607,7 @@ export default function App() {
 
             <div className="flex items-center gap-2 text-xs text-slate-500 min-w-0">
               <span className="font-medium text-slate-700 whitespace-nowrap">
-                Portal Corporativo BI
+                Gerenciador de Tarefas - ADM&CO
               </span>
               <span aria-hidden="true">/</span>
               <span className="font-semibold text-[#0F2B5B] truncate">

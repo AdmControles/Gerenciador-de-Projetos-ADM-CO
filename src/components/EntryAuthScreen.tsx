@@ -214,7 +214,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
       <img
         src="/assets/mbrf-logo.png"
         alt="MBRF"
-        className="pointer-events-none fixed left-6 top-6 z-10 h-12 w-12 object-contain"
+        className="pointer-events-none fixed left-6 top-6 z-10 h-16 w-16 object-contain"
       />
       <div className="relative z-10 w-full max-w-md entry-auth-card border border-slate-200 rounded-2xl shadow-xl overflow-hidden animate-view-enter">
 

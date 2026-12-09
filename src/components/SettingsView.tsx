@@ -48,6 +48,48 @@ import {
   PortalUserGroup,
 } from '../types/portal';
 
+const AccessSwitch = ({
+  checked,
+  disabled = false,
+  label,
+  pending = false,
+  onChange,
+}: {
+  checked: boolean;
+  disabled?: boolean;
+  label: string;
+  pending?: boolean;
+  onChange: () => void;
+}) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    aria-label={label}
+    aria-busy={pending}
+    disabled={disabled}
+    onClick={onChange}
+    className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2B5B]/40 disabled:cursor-wait disabled:opacity-70 ${
+      checked
+        ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+        : 'border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100'
+    }`}
+  >
+    <span
+      className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
+        checked ? 'bg-emerald-600' : 'bg-slate-400'
+      }`}
+    >
+      <span
+        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+          checked ? 'translate-x-4' : 'translate-x-0.5'
+        }`}
+      />
+    </span>
+    <span>{pending ? 'Salvando...' : checked ? 'Ativado' : 'Desativado'}</span>
+  </button>
+);
+
 interface SettingsViewProps {
   authToken: string;
   developers: Developer[];
@@ -112,6 +154,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [groups, setGroups] = useState<PortalUserGroup[]>([]);
   const [users, setUsers] = useState<PortalAdminUserRecord[]>([]);
   const [directoryLoading, setDirectoryLoading] = useState(true);
+  const [savingAccessId, setSavingAccessId] = useState<string | null>(null);
   const [directoryError, setDirectoryError] = useState('');
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [groupsPanelExpanded, setGroupsPanelExpanded] = useState(false);
@@ -424,16 +467,33 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const handleToggleGroupAccess = async (group: PortalUserGroup) => {
     setDirectoryError('');
     setFeedbackMessage('');
+    const savingId = `group:${group.id}`;
+    setSavingAccessId(savingId);
     try {
       const updated = await updateAdminGroup(authToken, group.id, {
         name: group.name,
         description: group.description,
         accessEnabled: !group.accessEnabled,
       });
-      await loadDirectory();
-      setFeedbackMessage('Acesso do grupo "' + updated.name + '" ' + (updated.accessEnabled ? 'ativado' : 'desativado') + '.');
+      setGroups((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item))
+      );
+      setUsers((current) =>
+        current.map((item) =>
+          item.groupId === updated.id
+            ? { ...item, groupAccessEnabled: updated.accessEnabled }
+            : item
+        )
+      );
+      setFeedbackMessage(
+        `Acesso do grupo "${updated.name}" ${updated.accessEnabled ? 'ativado' : 'desativado'}.`
+      );
     } catch (err) {
-      setDirectoryError(err instanceof Error ? err.message : 'Erro ao alterar acesso do grupo.');
+      setDirectoryError(
+        err instanceof Error ? err.message : 'Erro ao alterar acesso do grupo.'
+      );
+    } finally {
+      setSavingAccessId(null);
     }
   };
 
@@ -550,12 +610,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const nextAccessLevel: PortalAccessLevel = nextMaster
       ? 'apoio_master'
       : 'padrao';
+    const savingId = `master:${user.id}`;
+    setSavingAccessId(savingId);
     try {
       const updated = await updateAdminUser(authToken, user.id, {
         accessLevel: nextAccessLevel,
         masterView: nextMaster,
       });
-      await loadDirectory();
+      setUsers((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item))
+      );
       setFeedbackMessage(
         nextMaster
           ? `Visualização Master ativada para ${updated.name}.`
@@ -567,20 +631,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           ? err.message
           : 'Não foi possível alterar a visualização master.'
       );
+    } finally {
+      setSavingAccessId(null);
     }
   };
 
   const handleToggleUserAccess = async (user: PortalAdminUserRecord) => {
     setDirectoryError('');
     setFeedbackMessage('');
+    const savingId = `user:${user.id}`;
+    setSavingAccessId(savingId);
     try {
       const updated = await updateAdminUser(authToken, user.id, {
         accessEnabled: !user.accessEnabled,
       });
-      await loadDirectory();
-      setFeedbackMessage('Acesso individual de "' + updated.name + '" ' + (updated.accessEnabled ? 'ativado' : 'desativado') + '.');
+      setUsers((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item))
+      );
+      setFeedbackMessage(
+        `Acesso individual de "${updated.name}" ${updated.accessEnabled ? 'ativado' : 'desativado'}.`
+      );
     } catch (err) {
-      setDirectoryError(err instanceof Error ? err.message : 'Erro ao alterar acesso do usuário.');
+      setDirectoryError(
+        err instanceof Error
+          ? err.message
+          : 'Erro ao alterar acesso do usuário.'
+      );
+    } finally {
+      setSavingAccessId(null);
     }
   };
 
@@ -1795,17 +1873,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                             </p>
                           </div>
 
-                          <button
-                            type="button"
-                            onClick={() => void handleToggleGroupAccess(selectedGroupObj)}
-                            title="Ativar ou desativar o acesso de todo o grupo"
-                            aria-pressed={selectedGroupObj.accessEnabled}
-                            className={selectedGroupObj.accessEnabled
-                              ? 'px-2 py-1 text-[11px] font-semibold rounded border bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : 'px-2 py-1 text-[11px] font-semibold rounded border bg-red-50 text-red-700 border-red-200'}
-                          >
-                            Acesso do grupo: {selectedGroupObj.accessEnabled ? 'Sim' : 'Não'}
-                          </button>
+                          <AccessSwitch checked={selectedGroupObj.accessEnabled} label="Acesso do grupo" disabled={savingAccessId === 'group:' + selectedGroupObj.id} pending={savingAccessId === 'group:' + selectedGroupObj.id} onChange={() => void handleToggleGroupAccess(selectedGroupObj)} />
                           <div className="flex items-center gap-1 shrink-0">
                           {editingGroupId === selectedGroupObj.id ? (
                             <div className="flex items-center gap-1">
@@ -2121,31 +2189,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                                             : 'Membro do grupo'}
                                         </div>
                                         {user.accessLevel !== 'chefe' && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              void handleToggleMasterView(user)
-                                            }
-                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border transition-colors ${
-                                              user.masterView
-                                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                                                : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
-                                            }`}
-                                            title={
-                                              user.masterView
-                                                ? 'Clique para voltar ao acesso individual'
-                                                : 'Clique para ativar visualização master deste grupo'
-                                            }
-                                          >
-                                            <Shield className="h-3 w-3" />
-                                            {user.masterView
-                                              ? 'Master Ativa'
-                                              : 'Ativar Master'}
-                                          </button>
+                                          <AccessSwitch                                               checked={user.masterView}                                               label={'Visualização master de ' + user.name}                                               disabled={savingAccessId === 'master:' + user.id}                                               pending={savingAccessId === 'master:' + user.id}                                               onChange={() => void handleToggleMasterView(user)}                                             />
                                         )}
-                                        <button type="button" onClick={() => void handleToggleUserAccess(user)} title={user.accessEnabled ? (user.groupAccessEnabled ? 'Acesso habilitado' : 'Grupo desativado: acesso bloqueado') : 'Clique para ativar o acesso individual'} aria-pressed={user.accessEnabled} className={user.accessEnabled ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200' : 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border bg-slate-50 text-slate-700 border-slate-300'}>
-                                          Acesso individual: {user.accessEnabled ? 'Sim' : 'Não'} | Efetivo: {user.accessEnabled && user.groupAccessEnabled ? 'Sim' : 'Não'}
-                                          </button>
+                                        
+                                          <div className="flex flex-wrap items-center gap-2">                                             <AccessSwitch                                               checked={user.accessEnabled}                                               label={'Acesso individual de ' + user.name}                                               disabled={savingAccessId === 'user:' + user.id}                                               pending={savingAccessId === 'user:' + user.id}                                               onChange={() => void handleToggleUserAccess(user)}                                             />                                             <span className="text-[11px] text-slate-600">                                               Acesso efetivo: {user.accessEnabled && user.groupAccessEnabled ? 'Sim' : 'Não'}                                             </span>                                           </div>
+                                          
                                       </div>
                                     )}
                                   </td>

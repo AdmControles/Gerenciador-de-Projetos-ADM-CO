@@ -51,7 +51,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   onCloseMobile,
 }) => {
-  const canSeeDeveloperGroup = authRole === 'desenvolvedor' || authRole === 'admin';
+  const [hoverExpanded, setHoverExpanded] = React.useState(false);   const [collapseAfterMouseLeave, setCollapseAfterMouseLeave] = React.useState(false);   const isCollapsedDesktop = collapsed && !hoverExpanded;   const canSeeDeveloperGroup = authRole === 'desenvolvedor' || authRole === 'admin';
 
   const pontoFocalItems: NavItemConfig[] = [
     {
@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   const handleSelect = (tab: PortalTab) => {
-    onSelectTab(tab);
+    if (tab !== activeTab && collapsed && hoverExpanded) setCollapseAfterMouseLeave(true); onSelectTab(tab);
     onCloseMobile();
   };
 
@@ -240,7 +240,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            onToggleCollapse();
+            setHoverExpanded(false); setCollapseAfterMouseLeave(false); onToggleCollapse();
           }}
           title={isCollapsedDesktop ? 'Expandir menu' : 'Minimizar menu'}
           aria-label={isCollapsedDesktop ? 'Expandir menu' : 'Minimizar menu'}
@@ -356,13 +356,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Menu 1 fixo e levemente mais destacado que o Menu 2 */}
       <aside
-        onClick={collapsed ? onToggleCollapse : undefined}
-        title={collapsed ? 'Clique para expandir o menu' : undefined}
+        onClick={isCollapsedDesktop ? onToggleCollapse : undefined} onMouseEnter={() => { if (collapsed) setHoverExpanded(true); }} onMouseLeave={() => { if (!collapseAfterMouseLeave) return; setHoverExpanded(false); setCollapseAfterMouseLeave(false); }}
+        title={isCollapsedDesktop ? 'Clique para expandir o menu' : undefined}
         className={`hidden md:flex flex-col shrink-0 portal-menu-1 border-r z-10 md:h-full transition-[width] duration-200 ease-out ${
-          collapsed ? 'w-16 cursor-pointer' : 'w-64'
+          isCollapsedDesktop ? 'w-16 cursor-pointer' : 'w-64'
         }`}
       >
-        {renderSidebarContent(collapsed)}
+        {renderSidebarContent(isCollapsedDesktop)}
       </aside>
 
       {/* Gaveta deslizante no Mobile (< md) */}

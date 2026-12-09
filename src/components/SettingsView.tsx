@@ -421,6 +421,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
   };
 
+  const handleToggleGroupAccess = async (group: PortalUserGroup) => {
+    setDirectoryError('');
+    setFeedbackMessage('');
+    try {
+      const updated = await updateAdminGroup(authToken, group.id, {
+        name: group.name,
+        description: group.description,
+        accessEnabled: !group.accessEnabled,
+      });
+      await loadDirectory();
+      setFeedbackMessage('Acesso do grupo "' + updated.name + '" ' + (updated.accessEnabled ? 'ativado' : 'desativado') + '.');
+    } catch (err) {
+      setDirectoryError(err instanceof Error ? err.message : 'Erro ao alterar acesso do grupo.');
+    }
+  };
+
   const handleRemoveGroup = async (group: PortalUserGroup) => {
     setDirectoryError('');
     setFeedbackMessage('');
@@ -551,6 +567,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           ? err.message
           : 'Não foi possível alterar a visualização master.'
       );
+    }
+  };
+
+  const handleToggleUserAccess = async (user: PortalAdminUserRecord) => {
+    setDirectoryError('');
+    setFeedbackMessage('');
+    try {
+      const updated = await updateAdminUser(authToken, user.id, {
+        accessEnabled: !user.accessEnabled,
+      });
+      await loadDirectory();
+      setFeedbackMessage('Acesso individual de "' + updated.name + '" ' + (updated.accessEnabled ? 'ativado' : 'desativado') + '.');
+    } catch (err) {
+      setDirectoryError(err instanceof Error ? err.message : 'Erro ao alterar acesso do usuário.');
     }
   };
 
@@ -1765,6 +1795,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                             </p>
                           </div>
 
+                          <button
+                            type="button"
+                            onClick={() => void handleToggleGroupAccess(selectedGroupObj)}
+                            title="Ativar ou desativar o acesso de todo o grupo"
+                            aria-pressed={selectedGroupObj.accessEnabled}
+                            className={selectedGroupObj.accessEnabled
+                              ? 'px-2 py-1 text-[11px] font-semibold rounded border bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'px-2 py-1 text-[11px] font-semibold rounded border bg-red-50 text-red-700 border-red-200'}
+                          >
+                            Acesso do grupo: {selectedGroupObj.accessEnabled ? 'Sim' : 'Não'}
+                          </button>
                           <div className="flex items-center gap-1 shrink-0">
                           {editingGroupId === selectedGroupObj.id ? (
                             <div className="flex items-center gap-1">
@@ -2102,6 +2143,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                                               : 'Ativar Master'}
                                           </button>
                                         )}
+                                        <button type="button" onClick={() => void handleToggleUserAccess(user)} title={user.accessEnabled ? (user.groupAccessEnabled ? 'Acesso habilitado' : 'Grupo desativado: acesso bloqueado') : 'Clique para ativar o acesso individual'} aria-pressed={user.accessEnabled} className={user.accessEnabled ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200' : 'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border bg-slate-50 text-slate-700 border-slate-300'}>
+                                          Acesso individual: {user.accessEnabled ? 'Sim' : 'Não'} | Efetivo: {user.accessEnabled && user.groupAccessEnabled ? 'Sim' : 'Não'}
+                                          </button>
                                       </div>
                                     )}
                                   </td>

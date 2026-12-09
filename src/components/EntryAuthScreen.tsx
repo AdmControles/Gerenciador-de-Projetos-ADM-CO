@@ -210,7 +210,13 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
 
   return (
     <div className="relative isolate min-h-[125vh] portal-canvas flex flex-col items-center justify-center p-4">
-      <AmbientSnakeCanvas /> <div className="relative z-10 w-full max-w-md entry-auth-card border border-slate-200 rounded-2xl shadow-xl overflow-hidden animate-view-enter">
+      <AmbientSnakeCanvas />
+      <img
+        src="/assets/mbrf-logo.png"
+        alt="MBRF"
+        className="pointer-events-none fixed left-6 top-6 z-10 h-12 w-12 object-contain"
+      />
+      <div className="relative z-10 w-full max-w-md entry-auth-card border border-slate-200 rounded-2xl shadow-xl overflow-hidden animate-view-enter">
 
         <div className="bg-[#0F2B5B] px-6 py-6 text-white">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/10 text-blue-100 text-[11px] font-semibold uppercase tracking-wider mb-3">

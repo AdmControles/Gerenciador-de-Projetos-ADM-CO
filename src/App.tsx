@@ -607,7 +607,7 @@ export default function App() {
 
             <div className="flex items-center gap-2 text-xs text-slate-500 min-w-0">
               <span className="font-medium text-slate-700 whitespace-nowrap">
-                Gerenciador de Tarefas - ADM&CO
+                Nota Dois
               </span>
               <span aria-hidden="true">/</span>
               <span className="font-semibold text-[#0F2B5B] truncate">

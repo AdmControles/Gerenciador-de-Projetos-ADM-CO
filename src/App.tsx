@@ -1,5 +1,5 @@
 import {type FormEvent, useEffect, useMemo, useRef, useState} from 'react';
-import {Check, Menu, Moon, Palette, Sun} from 'lucide-react';
+import {Check, Menu, Moon, Palette, Sun} from 'lucide-react'; import {useSharedStateSync} from './services/sharedStateSync';
 import {AreasModal} from './components/AreasModal';
 import {DemandDetailDrawer} from './components/DemandDetailDrawer';
 import {DeveloperWorkspaceView} from './components/DeveloperWorkspaceView';
@@ -104,7 +104,7 @@ export default function App() {
   const [authRole, setAuthRole] = useState<PortalAuthRole | null>(null);
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [focalUser, setFocalUser] = useState<PortalUserSummary | null>(null);
-  const [groupMemberEmails, setGroupMemberEmails] = useState<string[]>([]);
+  const [groupMemberEmails, setGroupMemberEmails] = useState<string[]>([]); const sharedStateError = useSharedStateSync({authRole, authToken, focalUser, groupMemberEmails, demands, areas, developers, priorityRequests, setDemands, setAreas, setDevelopers, setPriorityRequests});
 
   const [activeTab, setActiveTab] = useState<PortalTab>('cadastrar');
   const [accessPromptTab, setAccessPromptTab] =
@@ -578,7 +578,7 @@ export default function App() {
           {logsBackendError}
         </div>
       )}
-      <Sidebar
+      {sharedStateError && <div role="alert" className="fixed bottom-20 right-4 z-[100] max-w-lg rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-950 shadow-lg">Falha na sincronização dos dados compartilhados: {sharedStateError}</div>}      <Sidebar
         activeTab={activeTab}
         authRole={authRole}
         focalUser={focalUser}

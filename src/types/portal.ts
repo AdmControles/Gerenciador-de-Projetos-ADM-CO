@@ -21,7 +21,7 @@ export type ThemeId =
 export type DemandKind = 'Novo' | 'Melhoria' | 'Manutenção';
 
 export type DemandStatus =
-  accessEnabled: boolean;
+  
   | 'Não Iniciado'
   | 'Em Desenvolvimento'
   | 'Pausado'

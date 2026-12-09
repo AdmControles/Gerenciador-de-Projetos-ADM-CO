@@ -569,7 +569,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row portal-canvas">
+    <div className="min-h-[125vh] md:h-[125vh] md:overflow-hidden flex flex-col md:flex-row portal-canvas">
       {logsBackendError && (
         <div
           role="alert"

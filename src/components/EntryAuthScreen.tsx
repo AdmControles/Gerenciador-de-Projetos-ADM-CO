@@ -224,7 +224,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
             <span>Acesso segmentado por Grupo e Perfil</span>
           </div>
           <h1 className="text-xl font-bold tracking-tight">
-            Gerenciador de Tarefas - ADM&CO
+            Nota Dois
           </h1>
           <p className="text-xs text-blue-100/85 mt-1">
             Abrir Forms, mudar Prioridades e Gerenciar Demandas.

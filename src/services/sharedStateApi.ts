@@ -14,7 +14,7 @@ export interface SharedAppState extends SharedRecords {
 }
 
 const SHARED_STATE_API = '/api/shared-state';
-const MAX_RECORDS_PER_REQUEST = 25;
+const MAX_RECORDS_PER_REQUEST = 2;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

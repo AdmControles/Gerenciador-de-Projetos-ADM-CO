@@ -21,6 +21,7 @@ export type ThemeId =
 export type DemandKind = 'Novo' | 'Melhoria' | 'Manutenção';
 
 export type DemandStatus =
+  
   | 'Não Iniciado'
   | 'Em Desenvolvimento'
   | 'Pausado'
@@ -186,6 +187,8 @@ export interface PriorityChangeRequest {
 export type PortalAccessLevel = 'chefe' | 'apoio_master' | 'padrao';
 
 export interface PortalUserGroup {
+  accessEnabled: boolean;
+  
   id: string;
   name: string;
   description?: string;
@@ -193,6 +196,8 @@ export interface PortalUserGroup {
 }
 
 export interface PortalUserSummary {
+  accessEnabled: boolean;
+  groupAccessEnabled: boolean;
   id: string;
   email: string;
   name: string;

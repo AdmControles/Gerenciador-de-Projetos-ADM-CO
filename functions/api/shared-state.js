@@ -34,6 +34,10 @@ async function authenticate(request, env) {
     'SELECT subject, role, expires_at_ms FROM portal_sessions WHERE token_hash = ?'
   ).bind(tokenHash).first();
   if (!session || Number(session.expires_at_ms) <= Date.now()) return null;
+  if (session.role === 'ponto_focal') {
+    const access = await env.DB.prepare('SELECT u.access_enabled, g.access_enabled AS group_access_enabled FROM portal_users u JOIN portal_groups g ON g.id = u.group_id WHERE u.id = ?').bind(session.subject).first();
+    if (!access || !Number(access.access_enabled) || !Number(access.group_access_enabled)) return null;
+  }
   return session;
 }
 

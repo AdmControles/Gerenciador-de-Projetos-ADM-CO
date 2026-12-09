@@ -193,7 +193,7 @@ export async function createAdminGroup(
 export async function updateAdminGroup(
   token: string,
   groupId: string,
-  payload: {name: string; description?: string}
+  payload: {name: string; description?: string; accessEnabled?: boolean}
 ): Promise<PortalUserGroup> {
   const response = await fetch(`/api/admin/groups/${encodeURIComponent(groupId)}`, {
     method: 'PATCH',
@@ -225,6 +225,7 @@ export async function createAdminUser(
     groupId: string;
     accessLevel: PortalAccessLevel;
     masterView: boolean;
+    accessEnabled?: boolean;
     managerId?: string;
     password?: string;
     useDefaultInitialPassword?: boolean;
@@ -251,6 +252,7 @@ export async function updateAdminUser(
     groupId?: string;
     accessLevel?: PortalAccessLevel;
     masterView?: boolean;
+    accessEnabled?: boolean;
     managerId?: string | null;
     password?: string;
     requiresPasswordSetup?: boolean;

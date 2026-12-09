@@ -68,6 +68,10 @@ async function currentSession(request, env) {
   const session = await env.DB.prepare('SELECT token_hash, subject, role, email, expires_at_ms FROM portal_sessions WHERE token_hash = ?').bind(tokenHash).first();
   if (!session) return null;
   if (session.expires_at_ms <= Date.now()) { await env.DB.prepare('DELETE FROM portal_sessions WHERE token_hash = ?').bind(tokenHash).run(); return null; }
+  if (session.role === 'ponto_focal') {
+    const access = await env.DB.prepare('SELECT u.access_enabled, g.access_enabled AS group_access_enabled FROM portal_users u JOIN portal_groups g ON g.id = u.group_id WHERE u.id = ?').bind(session.subject).first();
+    if (!access || !Number(access.access_enabled) || !Number(access.group_access_enabled)) return null;
+  }
   return session;
 }
 async function authRequired(request, env, admin = false) {
@@ -84,9 +88,9 @@ async function getManager(env, user) {
 }
 async function userSummary(env, user) {
   const [group, manager] = await Promise.all([
-    env.DB.prepare('SELECT name FROM portal_groups WHERE id = ?').bind(user.group_id).first(), getManager(env, user),
+    env.DB.prepare('SELECT name, access_enabled FROM portal_groups WHERE id = ?').bind(user.group_id).first(), getManager(env, user),
   ]);
-  return {id: user.id, email: user.email, name: user.name, groupId: user.group_id, groupName: group?.name || 'Sem Grupo', accessLevel: user.access_level, masterView: user.access_level === 'chefe' || user.access_level === 'apoio_master' || Boolean(user.master_view), managerId: manager?.id, managerName: manager?.name, requiresPasswordSetup: Boolean(user.requires_password_setup), createdAtIso: user.created_at_iso};
+  return {id: user.id, email: user.email, name: user.name, groupId: user.group_id, groupName: group?.name || 'Sem Grupo', accessLevel: user.access_level, accessEnabled: Boolean(user.access_enabled), groupAccessEnabled: Boolean(group?.access_enabled), masterView: user.access_level === 'chefe' || user.access_level === 'apoio_master' || Boolean(user.master_view), managerId: manager?.id, managerName: manager?.name, requiresPasswordSetup: Boolean(user.requires_password_setup), createdAtIso: user.created_at_iso};
 }
 async function adminUser(env, user) {
   const summary = await userSummary(env, user);
@@ -118,8 +122,8 @@ async function createGroup(env, name, description) {
   const groups = await env.DB.prepare('SELECT id FROM portal_groups').all();
   const id = slugId('grupo', name, candidate => groups.results.some(group => group.id === candidate));
   const createdAtIso = new Date().toISOString();
-  await env.DB.prepare('INSERT INTO portal_groups (id, name, description, created_at_iso) VALUES (?, ?, ?, ?)').bind(id, name, description || null, createdAtIso).run();
-  return {id, name, description: description || undefined, createdAtIso};
+  await env.DB.prepare('INSERT INTO portal_groups (id, name, description, access_enabled, created_at_iso) VALUES (?, ?, ?, 1, ?)').bind(id, name, description || null, createdAtIso).run();
+  return {id, name, description: description || undefined, accessEnabled: true, createdAtIso};
 }
 async function route(request, env) {
   if (!env.DB) return fail('O banco de dados do portal não está configurado.', 503);
@@ -140,6 +144,8 @@ async function route(request, env) {
       if (!validEmail(email) || !password) return fail('Informe e-mail e senha de acesso.');
       const user = await env.DB.prepare('SELECT * FROM portal_users WHERE email = ?').bind(email).first();
       if (!user) { await failedAttempt(request, env); return fail('E-mail não cadastrado no portal. Solicite acesso ao KeyUser.', 401); }
+      const groupAccess = await env.DB.prepare('SELECT access_enabled FROM portal_groups WHERE id = ?').bind(user.group_id).first();
+      if (!Number(user.access_enabled) || !Number(groupAccess?.access_enabled)) return fail('Seu acesso ao portal está desativado. Fale com o KeyUser.', 403);
       let valid = false;
       if (user.password_salt && user.password_hash) valid = await verifyPassword(password, user.password_salt, user.password_hash);
       else if (user.uses_default_initial_password) valid = await verifyRolePasscode('ponto-focal', password, env);
@@ -180,11 +186,12 @@ async function route(request, env) {
   }
   const auth = await authRequired(request, env, true); if (auth.error) return auth.error;
   if (request.method === 'GET' && action === 'access-directory') {
-    const [{results: groups}, {results: rows}, count] = await Promise.all([
-      env.DB.prepare('SELECT id, name, description, created_at_iso AS createdAtIso FROM portal_groups ORDER BY name COLLATE NOCASE').all(),
+    const [{results: groupRows}, {results: rows}, count] = await Promise.all([
+      env.DB.prepare('SELECT id, name, description, access_enabled AS accessEnabled, created_at_iso AS createdAtIso FROM portal_groups ORDER BY name COLLATE NOCASE').all(),
       env.DB.prepare('SELECT * FROM portal_users').all(),
       env.DB.prepare('SELECT COUNT(*) AS count FROM portal_role_passwords').first(),
     ]);
+    const groups = groupRows.map(group => ({...group, accessEnabled: Boolean(group.accessEnabled)}));
     const rank = {chefe: 0, apoio_master: 1, padrao: 2};
     const users = await Promise.all(rows.map(row => adminUser(env, row)));
     users.sort((a, b) => a.groupName.localeCompare(b.groupName, 'pt-BR') || rank[a.accessLevel] - rank[b.accessLevel] || a.name.localeCompare(b.name, 'pt-BR'));
@@ -198,10 +205,12 @@ async function route(request, env) {
   }
   if (action === 'groups' && id && request.method === 'PATCH') {
     const existing = await env.DB.prepare('SELECT * FROM portal_groups WHERE id = ?').bind(id).first(); if (!existing) return fail('Grupo não encontrado.', 404);
-    const body = await bodyJson(request); const name = isRecord(body) && typeof body.name === 'string' ? body.name.trim().slice(0, 120) : '';
+    const body = await bodyJson(request);
+    const name = isRecord(body) && typeof body.name === 'string' ? body.name.trim().slice(0, 120) : existing.name;
     if (name.length < 2) return fail('O nome do grupo deve ter pelo menos 2 caracteres.');
-    const description = typeof body.description === 'string' ? body.description.trim().slice(0, 240) : existing.description;
-    try { await env.DB.prepare('UPDATE portal_groups SET name = ?, description = ? WHERE id = ?').bind(name, description || null, id).run(); return json({id, name, description: description || undefined, createdAtIso: existing.created_at_iso}); } catch (error) { if (String(error).includes('UNIQUE')) return fail('Já existe outro grupo com esse nome.', 409); throw error; }
+    const description = isRecord(body) && typeof body.description === 'string' ? body.description.trim().slice(0, 240) : existing.description;
+    const accessEnabled = isRecord(body) && typeof body.accessEnabled === 'boolean' ? body.accessEnabled : Boolean(existing.access_enabled);
+    try { await env.DB.prepare('UPDATE portal_groups SET name = ?, description = ?, access_enabled = ? WHERE id = ?').bind(name, description || null, accessEnabled ? 1 : 0, id).run(); return json({id, name, description: description || undefined, accessEnabled, createdAtIso: existing.created_at_iso}); } catch (error) { if (String(error).includes('UNIQUE')) return fail('Já existe outro grupo com esse nome.', 409); throw error; }
   }
   if (action === 'groups' && id && request.method === 'DELETE') {
     const existing = await env.DB.prepare('SELECT id FROM portal_groups WHERE id = ?').bind(id).first(); if (!existing) return fail('Grupo não encontrado.', 404);
@@ -217,13 +226,15 @@ async function route(request, env) {
     const useDefault = Boolean(body.useDefaultInitialPassword); const requiresSetup = typeof body.requiresPasswordSetup === 'boolean' ? body.requiresPasswordSetup : true; const password = typeof body.password === 'string' ? body.password.trim() : '';
     if (!validEmail(email)) return fail('Informe um e-mail corporativo válido.');
     if (await env.DB.prepare('SELECT id FROM portal_users WHERE email = ?').bind(email).first()) return fail('Este e-mail já está cadastrado.', 409);
-    if (!await env.DB.prepare('SELECT id FROM portal_groups WHERE id = ?').bind(groupId).first()) return fail('Selecione um grupo válido.');
+    const group = await env.DB.prepare('SELECT id, access_enabled FROM portal_groups WHERE id = ?').bind(groupId).first();
+    if (!group) return fail('Selecione um grupo válido.');
+    const accessEnabled = typeof body.accessEnabled === 'boolean' ? body.accessEnabled : Boolean(group.access_enabled);
     if (!useDefault && (password.length < 4 || password.length > 128)) return fail('A senha deve ter entre 4 e 128 caracteres.');
     if (managerId) { const manager = await getUserById(env, managerId); if (!manager || manager.group_id !== groupId || manager.id === id) return fail('Selecione um responsável válido do grupo.'); }
     const all = await env.DB.prepare('SELECT id FROM portal_users').all(); const id = slugId('usr', email.split('@')[0], candidate => all.results.some(row => row.id === candidate));
     const now = new Date().toISOString(); let salt = null; let hash = null; let encrypted = null;
     if (!useDefault && password) { try { encrypted = await encryptPassword(password, env.PORTAL_PASSWORD_KEY); } catch (error) { return fail(error.message, 503); } const saved = await hashPassword(password); salt = saved.salt; hash = saved.hash; }
-    await env.DB.prepare('INSERT INTO portal_users (id,email,name,group_id,access_level,master_view,manager_id,requires_password_setup,uses_default_initial_password,password_salt,password_hash,encrypted_password,created_at_iso) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,email,name || deriveName(email),groupId,accessLevel,masterView ? 1 : 0,managerId,requiresSetup ? 1 : 0,useDefault ? 1 : 0,salt,hash,encrypted,now).run();
+    await env.DB.prepare('INSERT INTO portal_users (id,email,name,group_id,access_enabled,access_level,master_view,manager_id,requires_password_setup,uses_default_initial_password,password_salt,password_hash,encrypted_password,created_at_iso) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,email,name || deriveName(email),groupId,accessEnabled ? 1 : 0,accessLevel,masterView ? 1 : 0,managerId,requiresSetup ? 1 : 0,useDefault ? 1 : 0,salt,hash,encrypted,now).run();
     return json(await adminUser(env, await getUserById(env, id)), 201);
   }
   if (action === 'users' && id && request.method === 'PATCH') {
@@ -232,7 +243,10 @@ async function route(request, env) {
     const email = typeof body.email === 'string' ? normalizeEmail(body.email) : user.email; if (!validEmail(email)) return fail('E-mail corporativo inválido.');
     const duplicate = await env.DB.prepare('SELECT id FROM portal_users WHERE email = ? AND id <> ?').bind(email,id).first(); if (duplicate) return fail('Outro usuário já utiliza este e-mail.',409);
     const name = typeof body.name === 'string' && body.name.trim() ? body.name.trim().slice(0,120) : user.name;
-    const groupId = typeof body.groupId === 'string' ? body.groupId : user.group_id; if (!await env.DB.prepare('SELECT id FROM portal_groups WHERE id = ?').bind(groupId).first()) return fail('Grupo selecionado é inválido.');
+    const groupId = typeof body.groupId === 'string' ? body.groupId : user.group_id;
+    const group = await env.DB.prepare('SELECT id, access_enabled FROM portal_groups WHERE id = ?').bind(groupId).first();
+    if (!group) return fail('Grupo selecionado é inválido.');
+    const accessEnabled = typeof body.accessEnabled === 'boolean' ? body.accessEnabled : groupId === user.group_id ? Boolean(user.access_enabled) : Boolean(group.access_enabled);
     const accessLevel = ['chefe','apoio_master','padrao'].includes(body.accessLevel) ? body.accessLevel : user.access_level;
     const masterView = accessLevel !== 'padrao' || (typeof body.masterView === 'boolean' ? body.masterView : Boolean(user.master_view));
     const managerId = accessLevel === 'chefe' ? null : ('managerId' in body ? (typeof body.managerId === 'string' && body.managerId !== id ? body.managerId : null) : user.manager_id);
@@ -240,7 +254,7 @@ async function route(request, env) {
     let salt = user.password_salt; let hash = user.password_hash; let encrypted = user.encrypted_password; let defaultPass = Boolean(user.uses_default_initial_password); let setup = typeof body.requiresPasswordSetup === 'boolean' ? body.requiresPasswordSetup : Boolean(user.requires_password_setup);
     if (body.resetToDefaultInitial === true) { salt = null; hash = null; encrypted = null; defaultPass = true; setup = true; }
     else if (typeof body.password === 'string' && body.password.trim()) { const password = body.password.trim(); if (password.length < 4 || password.length > 128) return fail('A senha deve ter entre 4 e 128 caracteres.'); try { encrypted = await encryptPassword(password, env.PORTAL_PASSWORD_KEY); } catch (error) { return fail(error.message,503); } const saved = await hashPassword(password); salt = saved.salt; hash = saved.hash; defaultPass = false; }
-    await env.DB.prepare('UPDATE portal_users SET email=?,name=?,group_id=?,access_level=?,master_view=?,manager_id=?,requires_password_setup=?,uses_default_initial_password=?,password_salt=?,password_hash=?,encrypted_password=? WHERE id=?').bind(email,name,groupId,accessLevel,masterView ? 1 : 0,managerId,setup ? 1 : 0,defaultPass ? 1 : 0,salt,hash,encrypted,id).run();
+    await env.DB.prepare('UPDATE portal_users SET email=?,name=?,group_id=?,access_enabled=?,access_level=?,master_view=?,manager_id=?,requires_password_setup=?,uses_default_initial_password=?,password_salt=?,password_hash=?,encrypted_password=? WHERE id=?').bind(email,name,groupId,accessEnabled ? 1 : 0,accessLevel,masterView ? 1 : 0,managerId,setup ? 1 : 0,defaultPass ? 1 : 0,salt,hash,encrypted,id).run();
     return json(await adminUser(env, await getUserById(env,id)));
   }
   if (action === 'users' && id && request.method === 'DELETE') {

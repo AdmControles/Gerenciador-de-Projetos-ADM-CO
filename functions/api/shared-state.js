@@ -69,7 +69,7 @@ async function readSharedState(env, session) {
   const {results} = await env.DB.prepare(
     'SELECT collection, payload_json FROM portal_shared_records WHERE deleted_at_ms IS NULL ORDER BY updated_at_ms, record_id'
   ).all();
-  const state = {demands: [], areas: [], developers: [], priorityRequests: []};
+  const state = {demands: [], areas: [], developers: [], priorityRequests: [], deletedIds: {demands: [], areas: [], developers: [], priorityRequests: []}};
 
   for (const row of results) {
     if (!COLLECTIONS.has(row.collection)) continue;
@@ -85,7 +85,7 @@ async function readSharedState(env, session) {
       priorityRequestIsVisible(request, emails, demandIds)
     );
   }
-  return state;
+  const deletedRows = await env.DB.prepare('SELECT collection, record_id, payload_json FROM portal_shared_records WHERE deleted_at_ms IS NOT NULL').all(); const allowedDemandIds = new Set(state.demands.map(demand => demand.id)); for (const row of deletedRows.results) { if (!COLLECTIONS.has(row.collection)) continue; const record = JSON.parse(row.payload_json); if (emails && (row.collection === 'demands' ? !demandIsVisible(record, emails) : row.collection === 'priorityRequests' ? !priorityRequestIsVisible(record, emails, allowedDemandIds) : true)) continue; state.deletedIds[row.collection].push(row.record_id); } return state;
 }
 
 async function parseRequestBody(request) {

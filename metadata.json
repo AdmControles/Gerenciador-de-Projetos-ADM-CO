@@ -1,0 +1,8 @@
+{
+  "name": "PBI Scope",
+  "description": "Inspetor de arquivos e modelos Power BI (.pbix, .pbit, .bim, TMDL) com integração MCP e análise de itens sem uso.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

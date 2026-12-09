@@ -1,0 +1,287 @@
+Título	Categoria
+% atendimento de ganho de projeto planejado x realizado (por classe)	Gestão do Ativo Imobilizado
+% de Recusa Processo de Compra de Ativo Imobilizado	Gestão do Ativo Imobilizado
+% Inventários sobre Movimentação - Recebimentos ou produção (grãos e Agro)	Grãos e Agropecuária
+% Laudo Validado Após Desmobilização  	Gestão do Ativo Imobilizado
+Abertura de motivos do COGI	Apontamento de Produção 
+Absenteísmo	Pessoas e Segurança
+Acerto de Lote	Grãos e Agropecuária
+Acessos Databricks	ADM & CO
+Acessos e Chamados	ADM & CO
+Acidentes (ASA/ACA/etc)	Pessoas e Segurança
+Ações Auditorias Internas	ADM & CO
+Ações RAA - Motivos de RAA	Estoque
+Actio	ADM & CO
+Acuracidade de estoques Almoxarifado	Almoxarifado
+Aderência a Política de Inventário de Ativos	Gestão do Ativo Imobilizado
+Aderência Apontamento Elaborado	
+Aderência Dossiê	Estoque
+Agendamento vs Recepção	Grãos e Agropecuária
+Ajuste Geografia 2025	ADM & CO
+Ajuste Pessoas	Pessoas e Segurança
+Ajustes de Inventários de Estoques	Gestão de Estoque
+Ajustes de Inventários de Estoques - Databricks	Gestão de Estoque
+Ajustes de Inventários de Estoques - Meio/Fim	Gestão de Estoque
+Ajustes de Inventários de Estoques - Metas por VP	Gestão de Estoque
+Análise de RAAs de Inventários de Estoque	Gestão de Estoque
+Anomalias de Estoque	Gestão de Estoque
+Anomalias Tranferências	Almoxarifado
+Anomalias Tratadas x  Anomalias Apontadas (RAA)	Controladoria Corporativa
+Apontamento de Ordens Fictícias 	Apontamento de Produção 
+Apontamento de Produção 	Apontamento de Produção 
+Ativação em Andamento	Ativo
+Ativos Alteração Status x Laudo Existente SAP	Gestão do Ativo Imobilizado
+Ausências Remuneradas	Pessoas e Segurança
+Automatização Processos Excel DVZ	Grãos e Agropecuária
+Avos de Férias	Pessoas e Segurança
+Backup de Dashboards e Parada de Atualizações	ADM & CO
+Baixa do Ativo Imobilizado	Gestão do Ativo Imobilizado
+Baixas de Ativos	Gestão do Ativo Imobilizado
+Banco de Horas (nº de horas)	Pessoas e Segurança
+Bases Globais Dir Riscos, Controles, Controladoria e Facilities	ADM & CO
+Bloqueio R	Grãos e Agropecuária
+Bloqueios de Pagamento em Commodities  (Bloqueio Q)	Grãos e Agropecuária
+Book Técnico	ADM & CO
+Cadastro de RAA	Almoxarifado
+Canhotos Pendentes	Recebimento e Expedição
+Capacidade de Armazenagem e Controle de Estoques	Grãos e Agropecuária
+CAPEX Diretoria	ADM & CO
+Certificação Sanitária	Recebimento e Expedição
+Certificações China	Recebimento e Expedição
+Certificados de Balança	ADM & CO
+Check de metas - Auditoria	ADM & CO
+Check Peso	Recebimento e Expedição
+CheckList de Monitoramento Base Segura - Almoxarifado	ADM & CO
+CheckList de Monitoramento Base Segura - Plano de ação	ADM & CO
+Classificação Manual de Umidade	Grãos e Agropecuária
+COGI	Apontamento de Produção 
+COGI > 3	Apontamento de Produção 
+COGI > 3 dias	Apontamento de Produção 
+COGI Abertas	Apontamento de Produção 
+COGI Deletadas	Apontamento de Produção 
+Compras Delegadas (Pequenas compras)	ADM & CO
+Consumo de lote futuro	
+Consumo Real	Apontamento de Produção 
+Controle de Absenteísmo de Terceiros	CIEX Facilities
+Controle de Acesso por Catraca	CIEX Facilities
+Controle de Licenças	Apontamento de Produção 
+Controle de Pagamento de Integrados	Grãos e Agropecuária
+Controle de Pragas	CIEX Facilities
+Controle de Provisão Fretes e Pedágios	
+Controle de registro de apontamento de ovos	Grãos e Agropecuária
+Controle de Requisições de Compras (RC)	ADM & CO
+Controle de sobra de ração	Grãos e Agropecuária
+Controle Desembaraço SEFAZ -  Devolução VD/D	Recebimento e Expedição
+Cookpit Pessoas	Pessoas e Segurança
+Copa e Lanches	CIEX Facilities
+Cota Aprendiz	ADM & CO
+Cota PCD	Pessoas e Segurança
+Cronograma de inventario de Ativo	
+Cronograma de Inventários de Ativos	Gestão do Ativo Imobilizado
+Cronograma de Inventários de Estoque	Gestão de Estoque
+Cronograma de Inventários Fim de Estoques	Gestão de Estoque
+Custo equipamento de movimentação: contemplando mau uso	Almoxarifado
+Databricks Ambiente DEV	ADM & CO
+DE PARAS Controladoria	
+Demostrativo do Relatório Individual	Grãos e Agropecuária
+Demostrativo do Relatório Individual de Produção Integrado  - RIPI	Grãos e Agropecuária
+Deteriorados	Lojas
+Divergências - Recebimento de Grãos sem Tratativas: Classificação	Grãos e Agropecuária
+Divergências - Recebimento de Grãos sem Tratativas: Peso	Grãos e Agropecuária
+Divergências de Grãos	Grãos e Agropecuária
+DMS Provisionado	Almoxarifado
+Doações e Patrocínios	ADM & CO
+Documentação de inventários	Almoxarifado
+Eliminação de Cogi	Apontamento de Produção 
+Entrega de Ordens do Fomento (Fora do Prazo)	Apontamento de Produção 
+Estoque Absoluto	Almoxarifado
+Estoque Global	Grãos e Agropecuária
+Estoques Globais (Diretos e Indiretos)	Gestão de Estoque
+Estoques Segurados	Seguros
+Estorno e Complemento	Apontamento de Produção 
+Estornos de Baixas de Almoxarifado	Almoxarifado
+Evidências Contas de Frete	Recebimento e Expedição
+Excedentes Diretos	Almoxarifado
+Facilities Sites Corporativos	CIEX Facilities
+Faturamento	Recebimento e Expedição
+Faturamentos Indevidos Pós-Fechamento	Recebimento e Expedição
+Fechamento em atraso	Apontamento de Produção 
+Fechamento em atraso + Ordens fictícias (Criar)	Apontamento de Produção 
+Frete Agropecuário	Grãos e Agropecuária
+Fretes Agro	Grãos e Agropecuária
+Fretes Chupim	Grãos e Agropecuária
+Fretes Pendentes Grãos	Grãos e Agropecuária
+Frota Leve	CIEX Facilities
+GA na controladoria e Facilities - Visão OPEX - Atendimento de manutenção	ADM & CO
+Geografia	ADM & CO
+Gerenciador de Projetos	ADM & CO
+Gerenciador de Projetos ADM&CO (BI)	ADM & CO
+Gestão de Ativos Disponiveis	Ativo
+Gestão de Materiais por Depósito, Valores e provisões	Almoxarifado
+Gestão de Materiais: sem Consumo/Plano/Validade	Almoxarifado
+Gestão de Resíduos - Grãos	Grãos e Agropecuária
+Gestão do apontamento	Apontamento de Produção 
+Gestão do Apontamento Automático	Apontamento de Produção 
+Gestão Integrada de Segurança	Pessoas e Segurança
+Gestão Integrada de Segurança - GIS	Pessoas e Segurança
+Gestão Integrada de Segurança Treinamentos	Pessoas e Segurança
+Gestão Orçamentária - Viagens	ADM & CO
+Giro de Estoque	Gestão de Estoque
+GMG	ADM & CO
+GMG (Viagens)	ADM & CO
+GMG Global Facilities	ADM & CO
+GNF	Recebimento e Expedição
+Grãos - Geral	Grãos e Agropecuária
+Headcount	Pessoas e Segurança
+Horas Anistiadas	Pessoas e Segurança
+Horas Extras	Pessoas e Segurança
+Horas Extras Pagas	Pessoas e Segurança
+Ideias em Ação	ADM & CO
+Indicador de diversidade (H/M, imigrantes, cor, estudo, idade, Mulheres na liderança, indigenas)	Pessoas e Segurança
+Indice de Segurança (frequencia e gravidade)	Pessoas e Segurança
+Indisponibilidade de Estoques	Gestão de Estoque
+Inventário de Ativos	Controladoria Corporativa
+Inventário de Grãos e Rações	Grãos e Agropecuária
+Inventário Realizado x Valor Total de Estoques	Estoque
+Inventários sobre Movimentação - Recebimentos ou produção	Grãos e Agropecuária
+IPTU's	Real Estate
+Jornal Diretoria Github Homolog/Prod	ADM & CO
+Lançamento de Frete	Recebimento e Expedição
+Lavanderia e Uniformes 	CIEX Facilities
+Limpeza e Jardinagem	CIEX Facilities
+Locações	Real Estate
+Macro DVZ Funcionários Temporários	Grãos e Agropecuária
+Manual de Indicadores	ADM & CO
+Materiais Ociosos	Recebimento e Expedição
+Material de Higiene pessoal	CIEX Facilities
+Matriz Controladoria (Geografia 2024)	ADM & CO
+Migração Base GMG	ADM & CO
+Migrar Relatórios	ADM & CO
+Momento Riscos	ADM & CO
+Monitor de Acompanhamento de Faturamento para Indústria	Recebimento e Expedição
+Monitor de Pendências de Fechamento	Apontamento de Produção 
+Monitoramento dos check list de aplicação nas instalações	ADM & CO
+Monitoramento Estoques Restaurantes	CIEX Facilities
+Moradias	Real Estate
+Movimentação e provisão 	Almoxarifado
+Movimentações de Grãos & Ticket de Pesagem vs Nota Fiscal	Grãos e Agropecuária
+Movimentações Manuais Agro	Grãos e Agropecuária
+NF Preço Divergente com Pedido	Grãos e Agropecuária
+NFs emitidas x Tickets de pesagens  Rações	Grãos e Agropecuária
+NFs Pendentes de Retorno de Conserto	ADM & CO
+Nº Ações em atraso Seo	Estoque
+Nº de Anomalias Tratadas x Nº de Anomalias Apontadas (RAA)	Gestão do Ativo Imobilizado
+Notas Fiscais Bloqueadas - Grãos	Grãos e Agropecuária
+Notas Fiscais de Serviço Pendentes de Lançamento	Recebimento e Expedição
+Nova ferramenta - Versionar codigos entre a equipe	ADM & CO
+Novo Workspace Dir. Riscos, Controles, Controladoria e Facilities	ADM & CO
+Novos Indicadores, Melhorias e Correções	ADM & CO
+Obrigações Legais	Real Estate
+Ocorrências de Ponto 	Pessoas e Segurança
+Ofensores de Fechamento (Centros com Atraso)	Apontamento de Produção 
+Ordem Cust pendente de aprovação	Apontamento de Produção 
+Ordens de Investimento em Andamento	
+Organização de bases do Sharepoint	ADM & CO
+Pagamentos complementos após fechamento lotes	Grãos e Agropecuária
+Pagamentos de Fretes	Grãos e Agropecuária
+Pagamentos de Multas por Erros Doc. Fiscais	Recebimento e Expedição
+Painel de Conformidade de Alojamentos	Recebimento e Expedição
+Painel de Performance Incubatório	Grãos e Agropecuária
+Painel Descontos e Investimentos Comerciais - Clientes	
+Painel Gerencial de Gente	Pessoas e Segurança
+Painel Indicadores Técnicos	ADM & CO
+Painel Integrado de Performance dos Restaurantes	CIEX Facilities
+PCD	Pessoas e Segurança
+Pendências de Ajustes de Ponto	Pessoas e Segurança
+Pendencias de RAA	Estoque
+Pendências nas contas de Fretes e Pedágios	Recebimento e Expedição
+Perdas	ADM & CO
+Perdas Operacionais com Sinistros	ADM & CO
+Período de Competência de Fretes Agro	Grãos e Agropecuária
+Pesagens Manuais e Tickets Cancelados	Recebimento e Expedição
+Pin Suframa	Recebimento e Expedição
+Planejamento de Inventário	Estoque
+Planejamento de Inventário - Anomalias de estoque	Estoque
+Planejamento de Inventário - inventário de terceiros	Estoque
+Planilha Certificados China	Recebimento e Expedição
+PNs	ADM & CO
+PO X Headcount	Pessoas e Segurança
+Pontos de Auditoria	ADM & CO
+POP Líderes	Pessoas e Segurança
+Postergação/Atraso de Ordem de Investimento	ADM & CO
+Processos Administrativos	Apontamento de Produção 
+Produtos vencidos / lote vencido	Apontamento de Produção 
+Produtos vencidos / lote vencido (Criar)	Apontamento de Produção 
+Programação de Inventário	Gestão de Estoque
+Projeto Revisão de Processos e Controles	ADM & CO
+Protestos e PEFIN	Recebimento e Expedição
+Provisão de Perdas	Almoxarifado
+Provisões Fretes	Grãos e Agropecuária
+Puxar acessos - Férias Leandro	ADM & CO
+Quadro de Pessoal (HC)	Pessoas e Segurança
+Quebra de Alçada Inventário Meio 	Gestão de Estoque
+Recebimentos FOB x Registros de Fretes	Grãos e Agropecuária
+Redução do Absoluto (R$)	Gestão de Estoque
+Registro de Não Conformidade	CIEX Facilities
+Registro de Nota Fiscal (Preço) em Divergência com Pedido de Compras	ADM & CO
+Regularidade Entrada de Grãos	Grãos e Agropecuária
+Remessas de Conserto pendentes de Lançamento	Recebimento e Expedição
+Reporte Planos de Ação Auditoria Interna	ADM & CO
+Requisições de Compras - Controladoria Corporativa	Controladoria Corporativa
+Requisições Fora do Fluxo	Controladoria Corporativa
+Resultados do Controle NSOX	ADM & CO
+Retificação de lote	Apontamento de Produção 
+Revisão de Fontes Dashboards	ADM & CO
+Rota SEO	CIEX Facilities
+RPA Processos DVZ	Grãos e Agropecuária
+Saldo depósito 60	Apontamento de Produção 
+Saldo em Túnel	Gestão de Estoque
+Segurança Eletrônica	Seurança e Inteligência Patrimonial
+Segurança Patrimonial	Seurança e Inteligência Patrimonial
+Sinistralidade de Seguros	Seguros
+Sinistros de Transporte Nacional	ADM & CO
+Sinistros Patrimoniais	ADM & CO
+Sla Acerto de Lote	Grãos e Agropecuária
+Solicitação de Táxi	CIEX Facilities
+Status Ativo SAP AM x SAP PM	Gestão do Ativo Imobilizado
+Status Ticket - Grãos	Grãos e Agropecuária
+Suframa 	Recebimento e Expedição
+Taxa de Ocupação	Almoxarifado
+Taxa de Ocupação - Visão Geral 	Almoxarifado
+Taxa de Ocupação - Volumetria de Estoques Almoxarifados e CDMs - Indicador Excedentes Indiretos	Almoxarifado
+Taxa de Recuperação de Ativo Vendido	Gestão do Ativo Imobilizado
+Tempo de Descarga	Grãos e Agropecuária
+Tickets de Pesagens x Notas Fiscais	Grãos e Agropecuária
+TMP - Tempo Médio de Permanência - Grãos	Grãos e Agropecuária
+TPM	Grãos e Agropecuária
+Transferências - Materiais Indiretos	Apontamento de Produção
+Transporte e Fretado	CIEX Facilities
+Troca de Notas	Grãos e Agropecuária
+Troca de Posições	Grãos e Agropecuária
+Turnover 180 Dias	Pessoas e Segurança
+Turnover Geral	Pessoas e Segurança
+Turnover Grupo Controle	Pessoas e Segurança
+Validação Bases de Migração S4	ADM & CO
+Validação de Contratos Jurídicos	Controladoria Corporativa
+Valor Ativos Transferidos / Reutilizados / Venda	Gestão do Ativo Imobilizado
+Viagens	ADM & CO
+Viagens AVIPAM Nacional	ADM & CO
+Viagens FCM internacional	ADM & CO
+Viagens VIPAM	ADM & CO
+Visão Documental estoque + RAA - CokPIT 	Estoque
+Volume Balança Manual	Recebimento e Expedição
+Volumetria de CTEs	ADM & CO
+Volumetria de documentos fiscais registrados e emitidos	
+Volumetria de Estoques Almoxarifados e CDM	Almoxarifado
+Volumetria de Grãos	Grãos e Agropecuária
+Volumetria de NFs de Fretes 	
+Volumetria de NFs Emitidas	ADM & CO
+Volumetria de NFs Recebidas	ADM & CO
+Volumetria de Notas Fiscais	ADM & CO
+Volumetria de Notas Fiscais de Devolução de Cliente em desacordo	Recebimento e Expedição
+Volumetria Kton Expedido	ADM & CO
+Volumetrias de Grãos por tipo de Operação	Grãos e Agropecuária
+Workspace GBL - Diretoria de Riscos - Self BI	ADM & CO
+XML	Recebimento e Expedição
+XML - Notas de Produtores	Controladoria Corporativa
+Zerados	Almoxarifado

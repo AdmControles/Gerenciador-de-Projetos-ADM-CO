@@ -1,0 +1,9 @@
+name = "gerenciador-de-projetos"
+compatibility_date = "2026-12-03"
+pages_build_output_dir = "./dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gerenciador-projetos-logs"
+database_id = "15b734f1-ba58-4d19-b9be-e3556af2b217"
+migrations_dir = "migrations"

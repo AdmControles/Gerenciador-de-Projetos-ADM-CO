@@ -1,10 +1,10 @@
 import {useEffect, useRef, useState} from 'react';
-import type {Dispatch, SetStateAction} from 'react';
+import type {Dispatch, SetStateAction} from 'react'; import type {PortalAuthRole} from './accessAuth';
 import type {
   BusinessArea,
   DemandItem,
   Developer,
-  PortalAuthRole,
+
   PortalUserSummary,
   PriorityChangeRequest,
 } from '../types/portal';
@@ -99,7 +99,7 @@ function mergeInitialState(local: SharedRecords, remote: SharedAppState): Shared
   };
 }
 
-function sameRecord(left: SharedRecord | undefined, right: SharedRecord | undefined): boolean {
+function recordMap(records: SharedRecord[]): Map<string, SharedRecord> { const result = new Map<string, SharedRecord>(); for (const record of records) result.set(record.id, record); return result; } function sameRecord(left: SharedRecord | undefined, right: SharedRecord | undefined): boolean {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
@@ -109,9 +109,9 @@ function mergeRemoteChanges(
   remote: SharedAppState
 ): SharedRecords {
   const merge = (collection: SharedCollection): SharedRecord[] => {
-    const localById = new Map(local[collection].map((record) => [record.id, record]));
-    const previousById = new Map(previous[collection].map((record) => [record.id, record]));
-    const remoteById = new Map(remote[collection].map((record) => [record.id, record]));
+    const localById = recordMap(local[collection]);
+    const previousById = recordMap(previous[collection]);
+    const remoteById = recordMap(remote[collection]);
     const ids = new Set([...localById.keys(), ...previousById.keys(), ...remoteById.keys()]);
     const deleted = new Set(remote.deletedIds[collection]);
     const merged: SharedRecord[] = [];
@@ -260,9 +260,9 @@ export function useSharedStateSync(options: SharedStateSyncOptions): string | nu
 
           for (const collection of COLLECTIONS) {
             if (currentOptions.authRole === 'ponto_focal' && collection !== 'demands' && collection !== 'priorityRequests') continue;
-            const baselineById = new Map(previous[collection].map((record) => [record.id, record]));
+            const baselineById = recordMap(previous[collection]);
             const localRecords = visible[collection];
-            const localById = new Map(localRecords.map((record) => [record.id, record]));
+            const localById = recordMap(localRecords);
             changed[collection] = localRecords.filter((record) => {
               const baseline = baselineById.get(record.id);
               if (currentOptions.authRole === 'ponto_focal' && baseline) return false;

@@ -314,3 +314,4 @@ export function AmbientSnakeCanvas() {
 
   return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-0" aria-hidden="true" />;
 }
+  return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-0" style={{zoom: 1.25}} aria-hidden="true" />;

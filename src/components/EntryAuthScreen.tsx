@@ -213,13 +213,13 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
         <div className="bg-[#0F2B5B] px-6 py-6 text-white">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/10 text-blue-100 text-[11px] font-semibold uppercase tracking-wider mb-3">
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Acesso ao Portal</span>
+            <span>Acesso segmentado por Grupo e Perfil</span>
           </div>
           <h1 className="text-xl font-bold tracking-tight">
-            Portal Corporativo BI
+            Gerenciador de Tarefas - ADM&CO
           </h1>
           <p className="text-xs text-blue-100/85 mt-1">
-            Gerenciador de Projetos e Demandas de Indicadores
+            Abrir Forms, mudar Prioridades e Gerenciar Demandas.
           </p>
         </div>
 
@@ -516,9 +516,9 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
           </form>
         )}
 
-        <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Acesso segmentado por perfil e grupo</span>
-          <span>Versão 1.7</span>
+        <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
+          {null}
+          <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#0F2B5B]">Versão 1.7</span>
         </div>
       </div>
     </div>

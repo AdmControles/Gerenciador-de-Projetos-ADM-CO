@@ -572,3 +572,9 @@
 [data-theme-mode="dark"] td.bg-\[\#E2E8F0\] select {
   color: #1e293b;
 }
+
+
+.entry-auth-card {
+    background-color: color-mix(in srgb, var(--surface-card) 82%, transparent);
+    backdrop-filter: blur(3px);
+}

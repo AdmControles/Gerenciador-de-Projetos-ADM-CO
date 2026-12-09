@@ -517,7 +517,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
         )}
 
         <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
-          {null}
+          
           <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#0F2B5B]">Versão 1.7</span>
         </div>
       </div>

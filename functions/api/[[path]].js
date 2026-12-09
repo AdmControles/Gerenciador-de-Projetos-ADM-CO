@@ -219,7 +219,7 @@ async function route(request, env) {
     if (await env.DB.prepare('SELECT id FROM portal_users WHERE email = ?').bind(email).first()) return fail('Este e-mail já está cadastrado.', 409);
     if (!await env.DB.prepare('SELECT id FROM portal_groups WHERE id = ?').bind(groupId).first()) return fail('Selecione um grupo válido.');
     if (!useDefault && (password.length < 4 || password.length > 128)) return fail('A senha deve ter entre 4 e 128 caracteres.');
-    if (managerId) { const manager = await getUserById(env, managerId); if (!manager || manager.group_id !== groupId || manager.id === managerId) return fail('Selecione um responsável válido do grupo.'); }
+    if (managerId) { const manager = await getUserById(env, managerId); if (!manager || manager.group_id !== groupId || manager.id === id) return fail('Selecione um responsável válido do grupo.'); }
     const all = await env.DB.prepare('SELECT id FROM portal_users').all(); const id = slugId('usr', email.split('@')[0], candidate => all.results.some(row => row.id === candidate));
     const now = new Date().toISOString(); let salt = null; let hash = null; let encrypted = null;
     if (!useDefault && password) { try { encrypted = await encryptPassword(password, env.PORTAL_PASSWORD_KEY); } catch (error) { return fail(error.message, 503); } const saved = await hashPassword(password); salt = saved.salt; hash = saved.hash; }
@@ -254,7 +254,7 @@ async function route(request, env) {
   if (action === 'role-passwords' && request.method === 'POST') {
     const body = await bodyJson(request); if (!isRecord(body)) return fail('Requisição inválida.');
     if (body.reset === true) { await env.DB.prepare('DELETE FROM portal_role_passwords').run(); return json({hasCustomRolePasscodes: false}); }
-    const role = typeof body.role === 'string' ? ROLE_NAMES[body.role] : null; const password = typeof body.newPassword === 'string' ? body.newPassword.trim() : '';
+    const role = typeof body.role === 'string' ? Object.hasOwn(ROLE_NAMES, body.role) ? ROLE_NAMES[body.role] : null : null; const password = typeof body.newPassword === 'string' ? body.newPassword.trim() : '';
     if (!role) return fail('Perfil de acesso inválido.'); if (password.length < 4 || password.length > 128) return fail('A nova senha deve ter entre 4 e 128 caracteres.');
     for (const other of ['ponto-focal','developer','settings']) if (other !== role && await verifyRolePasscode(other,password,env)) return fail('Esta senha já está em uso por outro perfil. Escolha uma senha diferente.',409);
     const saved = await hashPassword(password); await env.DB.prepare('INSERT INTO portal_role_passwords (area,salt,password_hash) VALUES (?,?,?) ON CONFLICT(area) DO UPDATE SET salt=excluded.salt,password_hash=excluded.password_hash').bind(role,saved.salt,saved.hash).run();

@@ -1880,13 +1880,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           </div>
 
                           <AccessSwitch
-  checked={selectedGroupObj.accessEnabled}
-  label="Acesso do grupo"
-  description="Controla se todos os usuários do grupo podem entrar no portal."
-  disabled={savingAccessId === 'group:' + selectedGroupObj.id}
-  pending={savingAccessId === 'group:' + selectedGroupObj.id}
-  onChange={() => void handleToggleGroupAccess(selectedGroupObj)}
-/>
+                            checked={selectedGroupObj.accessEnabled}
+                            label="Acesso do grupo"
+                            description="Controla se todos os usuários do grupo podem entrar no portal."
+                            disabled={savingAccessId === 'group:' + selectedGroupObj.id}
+                            pending={savingAccessId === 'group:' + selectedGroupObj.id}
+                            onChange={() => void handleToggleGroupAccess(selectedGroupObj)}
+                          />
                           <div className="flex items-center gap-1 shrink-0">
                           {editingGroupId === selectedGroupObj.id ? (
                             <div className="flex items-center gap-1">
@@ -2203,23 +2203,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                                         </div>
                                         {user.accessLevel !== 'chefe' && (
                                           <AccessSwitch
-  checked={user.masterView}
-  label="Visualização Master"
-  description="Permite gerenciar as demandas de todo o grupo."
-  disabled={savingAccessId === 'master:' + user.id}
-  pending={savingAccessId === 'master:' + user.id}
-  onChange={() => void handleToggleMasterView(user)}
-/>
+                                            checked={user.masterView}
+                                            label="Visualização Master"
+                                            description="Permite gerenciar as demandas de todo o grupo."
+                                            disabled={savingAccessId === 'master:' + user.id}
+                                            pending={savingAccessId === 'master:' + user.id}
+                                            onChange={() => void handleToggleMasterView(user)}
+                                          />
                                         )}
                                         
-                                          <div className="flex flex-wrap items-center gap-2">                                             <AccessSwitch
-  checked={user.accessEnabled}
-  label="Acesso individual"
-  description="Permite o login deste usuário; o grupo também precisa estar ativo."
-  disabled={savingAccessId === 'user:' + user.id}
-  pending={savingAccessId === 'user:' + user.id}
-  onChange={() => void handleToggleUserAccess(user)}
-/>                                             <span className="text-[11px] text-slate-600">                                               Acesso efetivo: {user.accessEnabled && user.groupAccessEnabled ? 'Sim' : 'Não'}                                             </span>                                           </div>
+                                          <div className="flex flex-col items-start gap-1">                                             <AccessSwitch
+                                            checked={user.accessEnabled}
+                                            label="Acesso individual"
+                                            description="Permite o login deste usuário; o grupo também precisa estar ativo."
+                                            disabled={savingAccessId === 'user:' + user.id}
+                                            pending={savingAccessId === 'user:' + user.id}
+                                            onChange={() => void handleToggleUserAccess(user)}
+                                          />                                             <span className="text-[11px] text-slate-600">                                               Acesso efetivo: {user.accessEnabled && user.groupAccessEnabled ? 'Sim' : 'Não'}                                             </span>                                           </div>
                                           
                                       </div>
                                     )}

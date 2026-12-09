@@ -177,7 +177,7 @@ export async function fetchAdminDirectory(
 
 export async function createAdminGroup(
   token: string,
-  payload: {name: string; description?: string; accessEnabled?: boolean}
+  payload: {name: string; description?: string}
 ): Promise<PortalUserGroup> {
   const response = await fetch('/api/admin/groups', {
     method: 'POST',

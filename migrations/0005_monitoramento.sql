@@ -7,10 +7,8 @@ CREATE TABLE IF NOT EXISTS monitoramento_de_linhas (
   origem TEXT NOT NULL CHECK (origem IN ('baseline', 'insercao', 'exclusao'))
 );
 
-
 CREATE INDEX IF NOT EXISTS idx_monitoramento_de_linhas_tabela_data
   ON monitoramento_de_linhas (tabela_origem, registrado_em);
-
 
 CREATE TABLE IF NOT EXISTS monitoramento_de_user (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -24,12 +22,10 @@ CREATE TABLE IF NOT EXISTS monitoramento_de_user (
   origem TEXT NOT NULL DEFAULT 'trigger_db'
 );
 
-
 CREATE INDEX IF NOT EXISTS idx_monitoramento_de_user_usuario_data
   ON monitoramento_de_user (usuario_id, registrado_em);
 CREATE INDEX IF NOT EXISTS idx_monitoramento_de_user_evento_data
   ON monitoramento_de_user (evento, registrado_em);
-
 
 INSERT INTO monitoramento_de_linhas (secao, tabela_origem, quantidade_linhas, origem)
 SELECT 'Demandas e histórico', 'demand_logs', (SELECT COUNT(*) FROM demand_logs), 'baseline'
@@ -44,7 +40,6 @@ INSERT INTO monitoramento_de_linhas (secao, tabela_origem, quantidade_linhas, or
 SELECT 'Perfis de acesso', 'portal_role_passwords', (SELECT COUNT(*) FROM portal_role_passwords), 'baseline'
 WHERE NOT EXISTS (SELECT 1 FROM monitoramento_de_linhas WHERE tabela_origem = 'portal_role_passwords');
 
-
 INSERT INTO monitoramento_de_user (usuario_id, usuario_email, usuario_nome, evento, senha_anterior_configurada, senha_atual_configurada)
 SELECT id, email, name, 'monitoramento_iniciado',
   CASE WHEN password_hash IS NOT NULL OR uses_default_initial_password = 1 THEN 1 ELSE 0 END,
@@ -52,56 +47,54 @@ SELECT id, email, name, 'monitoramento_iniciado',
 FROM portal_users
 WHERE NOT EXISTS (SELECT 1 FROM monitoramento_de_user WHERE usuario_id = portal_users.id);
 
-
 CREATE TRIGGER IF NOT EXISTS trg_monitoramento_linhas_demand_insert
 AFTER INSERT ON demand_logs
 BEGIN
   INSERT INTO monitoramento_de_linhas (secao, tabela_origem, quantidade_linhas, origem)
-  SELECT 'Demandas e histórico', 'demand_logs', COUNT(*), 'insercao' FROM demand_logs;
+  SELECT 'Demandas e histórico', 'demand_logs', COALESCE((SELECT quantidade_linhas FROM monitoramento_de_linhas WHERE tabela_origem = 'demand_logs' ORDER BY id DESC LIMIT 1), 0) + 1, 'insercao';
 END;
 CREATE TRIGGER IF NOT EXISTS trg_monitoramento_linhas_demand_delete
 AFTER DELETE ON demand_logs
 BEGIN
   INSERT INTO monitoramento_de_linhas (secao, tabela_origem, quantidade_linhas, origem)
-  SELECT 'Demandas e histórico', 'demand_logs', COUNT(*), 'exclusao' FROM demand_logs;
+  SELECT 'Demandas e histórico', 'demand_logs', COALESCE((SELECT quantidade_linhas FROM monitoramento_de_linhas WHERE tabela_origem = 'demand_logs' ORDER BY id DESC LIMIT 1), 0) - 1, 'exclusao';
 END;
 CREATE TRIGGER IF NOT EXISTS trg_monitoramento_linhas_users_insert
 AFTER INSERT ON portal_users
 BEGIN
   INSERT INTO monitoramento_de_linhas (secao, tabela_origem, quantidade_linhas, origem)
-  SELECT 'Usuários', 'portal_users', COUNT(*), 'insercao' FROM portal_users;
+  SELECT 'Usuários', 'portal_users', COALESCE((SELECT quantidade_linhas FROM monitoramento_de_linhas WHERE tabela_origem = 'portal_users' ORDER BY id DESC LIMIT 1), 0) + 1, 'insercao';
 END;
 CREATE TRIGGER IF NOT EXISTS trg_monitoramento_linhas_users_delete
 AFTER DELETE ON portal_users
 BEGIN
   INSERT INTO monitoramento_de_linhas (secao, tabela_origem, quantidade_linhas, origem)
-  SELECT 'Usuários', 'portal_users', COUNT(*), 'exclusao' FROM portal_users;
+  SELECT 'Usuários', 'portal_users', COALESCE((SELECT quantidade_linhas FROM monitoramento_de_linhas WHERE tabela_origem = 'portal_users' ORDER BY id DESC LIMIT 1), 0) - 1, 'exclusao';
 END;
 CREATE TRIGGER IF NOT EXISTS trg_monitoramento_linhas_groups_insert
 AFTER INSERT ON portal_groups
 BEGIN
   INSERT INTO monitoramento_de_linhas (secao, tabela_origem, quantidade_linhas, origem)
-  SELECT 'Grupos', 'portal_groups', COUNT(*), 'insercao' FROM portal_groups;
+  SELECT 'Grupos', 'portal_groups', COALESCE((SELECT quantidade_linhas FROM monitoramento_de_linhas WHERE tabela_origem = 'portal_groups' ORDER BY id DESC LIMIT 1), 0) + 1, 'insercao';
 END;
 CREATE TRIGGER IF NOT EXISTS trg_monitoramento_linhas_groups_delete
 AFTER DELETE ON portal_groups
 BEGIN
   INSERT INTO monitoramento_de_linhas (secao, tabela_origem, quantidade_linhas, origem)
-  SELECT 'Grupos', 'portal_groups', COUNT(*), 'exclusao' FROM portal_groups;
+  SELECT 'Grupos', 'portal_groups', COALESCE((SELECT quantidade_linhas FROM monitoramento_de_linhas WHERE tabela_origem = 'portal_groups' ORDER BY id DESC LIMIT 1), 0) - 1, 'exclusao';
 END;
 CREATE TRIGGER IF NOT EXISTS trg_monitoramento_linhas_role_passwords_insert
 AFTER INSERT ON portal_role_passwords
 BEGIN
   INSERT INTO monitoramento_de_linhas (secao, tabela_origem, quantidade_linhas, origem)
-  SELECT 'Perfis de acesso', 'portal_role_passwords', COUNT(*), 'insercao' FROM portal_role_passwords;
+  SELECT 'Perfis de acesso', 'portal_role_passwords', COALESCE((SELECT quantidade_linhas FROM monitoramento_de_linhas WHERE tabela_origem = 'portal_role_passwords' ORDER BY id DESC LIMIT 1), 0) + 1, 'insercao';
 END;
 CREATE TRIGGER IF NOT EXISTS trg_monitoramento_linhas_role_passwords_delete
 AFTER DELETE ON portal_role_passwords
 BEGIN
   INSERT INTO monitoramento_de_linhas (secao, tabela_origem, quantidade_linhas, origem)
-  SELECT 'Perfis de acesso', 'portal_role_passwords', COUNT(*), 'exclusao' FROM portal_role_passwords;
+  SELECT 'Perfis de acesso', 'portal_role_passwords', COALESCE((SELECT quantidade_linhas FROM monitoramento_de_linhas WHERE tabela_origem = 'portal_role_passwords' ORDER BY id DESC LIMIT 1), 0) - 1, 'exclusao';
 END;
-
 
 CREATE TRIGGER IF NOT EXISTS trg_monitoramento_user_insert
 AFTER INSERT ON portal_users

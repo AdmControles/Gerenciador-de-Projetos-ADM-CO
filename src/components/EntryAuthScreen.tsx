@@ -1,4 +1,5 @@
 import React, {type FormEvent, useEffect, useRef, useState} from 'react';
+import {AmbientSnakeCanvas} from './AmbientSnakeCanvas';
 import {
   ArrowRight,
   CheckCircle2,
@@ -208,8 +209,9 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
   };
 
   return (
-    <div className="min-h-[125vh] portal-canvas flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden animate-view-enter">
+    <div className="relative isolate min-h-[125vh] portal-canvas flex flex-col items-center justify-center p-4">
+      <AmbientSnakeCanvas /> <div className="relative z-10 w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden animate-view-enter">
+
         <div className="bg-[#0F2B5B] px-6 py-6 text-white">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/10 text-blue-100 text-[11px] font-semibold uppercase tracking-wider mb-3">
             <ShieldCheck className="h-3.5 w-3.5" />

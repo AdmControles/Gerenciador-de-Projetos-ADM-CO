@@ -210,7 +210,13 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
 
   return (
     <div className="relative isolate min-h-[125vh] portal-canvas flex flex-col items-center justify-center p-4">
-      <AmbientSnakeCanvas /> <div className="relative z-10 w-full max-w-md entry-auth-card border border-slate-200 rounded-2xl shadow-xl overflow-hidden animate-view-enter">
+      <AmbientSnakeCanvas />
+      <img
+        src="/assets/mbrf-logo.png"
+        alt="MBRF"
+        className="pointer-events-none fixed left-6 top-6 z-10 h-20 w-20 object-contain"
+      />
+      <div className="relative z-10 w-full max-w-md entry-auth-card border border-slate-200 rounded-2xl shadow-xl overflow-hidden animate-view-enter">
 
         <div className="bg-[#0F2B5B] px-6 py-6 text-white">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/10 text-blue-100 text-[11px] font-semibold uppercase tracking-wider mb-3">
@@ -218,7 +224,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
             <span>Acesso segmentado por Grupo e Perfil</span>
           </div>
           <h1 className="text-xl font-bold tracking-tight">
-            Gerenciador de Tarefas - ADM&CO
+            Nota Dois
           </h1>
           <p className="text-xs text-blue-100/85 mt-1">
             Abrir Forms, mudar Prioridades e Gerenciar Demandas.

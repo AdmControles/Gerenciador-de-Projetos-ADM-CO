@@ -1,5 +1,5 @@
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-const PASSWORD_ITERATIONS = 210000;
+const PASSWORD_ITERATIONS = 100000;
 const DEFAULT_ROLE_HASHES = {
   'ponto-focal': '6eb6b1fcfa485092960887babb56fdb2da786df63baa94d6e83c963ddcd8e817',
   developer: 'd178adf23de46d25a9908a6d4c719e6e20ffd4c72824a830d9abec9219fea1b2',
@@ -256,8 +256,8 @@ async function route(request, env) {
     if (body.reset === true) { await env.DB.prepare('DELETE FROM portal_role_passwords').run(); return json({hasCustomRolePasscodes: false}); }
     const role = typeof body.role === 'string' ? Object.hasOwn(ROLE_NAMES, body.role) ? ROLE_NAMES[body.role] : null : null; const password = typeof body.newPassword === 'string' ? body.newPassword.trim() : '';
     if (!role) return fail('Perfil de acesso inválido.'); if (password.length < 4 || password.length > 128) return fail('A nova senha deve ter entre 4 e 128 caracteres.');
-    for (const other of ['ponto-focal','developer','settings']) if (other !== role && await verifyRolePasscode(other,password,env)) return fail('Esta senha já está em uso por outro perfil. Escolha uma senha diferente.',409);
-    const saved = await hashPassword(password); await env.DB.prepare('INSERT INTO portal_role_passwords (area,salt,password_hash) VALUES (?,?,?) ON CONFLICT(area) DO UPDATE SET salt=excluded.salt,password_hash=excluded.password_hash').bind(role,saved.salt,saved.hash).run();
+    for (const other of ['ponto-focal','developer','settings']) if (other !== role && !((role === 'developer' && other === 'ponto-focal') || (role === 'ponto-focal' && other === 'developer')) && await verifyRolePasscode(other,password,env)) return fail('Esta senha já está em uso por outro perfil. Escolha uma senha diferente.',409);
+    let saved; try { saved = await hashPassword(password); } catch (error) { console.error('Role password hashing failed:', error); return fail('Não foi possível proteger a nova senha. Tente novamente.', 500); } try { await env.DB.prepare('INSERT INTO portal_role_passwords (area,salt,password_hash) VALUES (?,?,?) ON CONFLICT(area) DO UPDATE SET salt=excluded.salt,password_hash=excluded.password_hash').bind(role,saved.salt,saved.hash).run(); } catch (error) { console.error('Role password database save failed:', error); return fail('Não foi possível gravar a nova senha no banco de dados.', 500); }
     return json({hasCustomRolePasscodes: true});
   }
   return fail('Rota não encontrada.', 404);

@@ -14,7 +14,76 @@ function isRecord(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-async function authenticatedSession(request, env) {   const authorization = request.headers.get('authorization') || '';   if (!authorization.startsWith('Bearer ')) return null;    const token = authorization.slice(7).trim();   if (!token) return null;   const digest = await crypto.subtle.digest(     'SHA-256',     new TextEncoder().encode(token)   );   const tokenHash = Array.from(new Uint8Array(digest), byte =>     byte.toString(16).padStart(2, '0')   ).join('');   const session = await env.DB.prepare(     'SELECT subject, role, expires_at_ms FROM portal_sessions WHERE token_hash = ?'   ).bind(tokenHash).first();   if (!session) return null;    if (Number(session.expires_at_ms) <= Date.now()) {     await env.DB.prepare('DELETE FROM portal_sessions WHERE token_hash = ?')       .bind(tokenHash)       .run();     return null;   }    if (session.role === 'ponto_focal') {     const access = await env.DB.prepare(       'SELECT u.access_enabled, g.access_enabled AS group_access_enabled FROM portal_users u JOIN portal_groups g ON g.id = u.group_id WHERE u.id = ?'     ).bind(session.subject).first();     if (!access || !Number(access.access_enabled) || !Number(access.group_access_enabled)) return null;   }    return session; }  async function visibleActivityIds(env, session) { if (session.role !== 'ponto_focal') return null; const user = await env.DB.prepare('SELECT email, group_id, access_level, master_view FROM portal_users WHERE id = ?').bind(session.subject).first(); if (!user) return new Set(); let emails; if (user.access_level === 'chefe' || user.access_level === 'apoio_master' || Boolean(user.master_view)) { const {results} = await env.DB.prepare('SELECT email FROM portal_users WHERE group_id = ?').bind(user.group_id).all(); emails = new Set(results.map(row => String(row.email).trim().toLowerCase())); } else { emails = new Set([String(user.email).trim().toLowerCase()]); } const {results} = await env.DB.prepare("SELECT payload_json FROM portal_shared_records WHERE collection = 'demands' AND deleted_at_ms IS NULL").all(); return new Set(results.map(row => JSON.parse(row.payload_json)).filter(demand => [demand.createdByEmail, demand.solicitanteEmail].some(email => typeof email === 'string' && emails.has(email.trim().toLowerCase()))).map(demand => demand.activityId).filter(Number.isSafeInteger)); } function isLogEntry(value) {
+async function authenticatedSession(request, env) {
+  const authorization = request.headers.get('authorization') || '';
+  if (!authorization.startsWith('Bearer ')) return null;
+
+  const token = authorization.slice(7).trim();
+  if (!token) return null;
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(token)
+  );
+  const tokenHash = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('');
+  const session = await env.DB.prepare(
+    'SELECT subject, role, expires_at_ms FROM portal_sessions WHERE token_hash = ?'
+  ).bind(tokenHash).first();
+  if (!session) return null;
+
+  if (Number(session.expires_at_ms) <= Date.now()) {
+    await env.DB.prepare('DELETE FROM portal_sessions WHERE token_hash = ?')
+      .bind(tokenHash)
+      .run();
+    return null;
+  }
+
+  if (session.role === 'ponto_focal') {
+    const access = await env.DB.prepare(
+      'SELECT u.access_enabled, g.access_enabled AS group_access_enabled FROM portal_users u JOIN portal_groups g ON g.id = u.group_id WHERE u.id = ?'
+    ).bind(session.subject).first();
+    if (!access || !Number(access.access_enabled) || !Number(access.group_access_enabled)) return null;
+  }
+
+  return session;
+}
+
+async function visibleActivityIds(env, session) {
+  if (session.role !== 'ponto_focal') return null;
+
+  const user = await env.DB.prepare(
+    'SELECT email, group_id, access_level, master_view FROM portal_users WHERE id = ?'
+  ).bind(session.subject).first();
+  if (!user) return new Set();
+
+  let emails;
+  if (user.access_level === 'chefe' || user.access_level === 'apoio_master' || Boolean(user.master_view)) {
+    const {results} = await env.DB.prepare(
+      'SELECT email FROM portal_users WHERE group_id = ?'
+    ).bind(user.group_id).all();
+    emails = new Set(results.map((row) => String(row.email).trim().toLowerCase()));
+  } else {
+    emails = new Set([String(user.email).trim().toLowerCase()]);
+  }
+
+  const {results} = await env.DB.prepare(
+    "SELECT payload_json FROM portal_shared_records WHERE collection = 'demands' AND deleted_at_ms IS NULL"
+  ).all();
+  return new Set(
+    results
+      .map((row) => JSON.parse(row.payload_json))
+      .filter((demand) => isRecord(demand) &&
+        [demand.createdByEmail, demand.solicitanteEmail].some((email) =>
+          typeof email === 'string' && emails.has(email.trim().toLowerCase())
+        )
+      )
+      .map((demand) => demand.activityId)
+      .filter(Number.isSafeInteger)
+  );
+}
+
+function isLogEntry(value) {
   if (!isRecord(value)) return false;
 
   const stringLimits = {
@@ -36,9 +105,14 @@ async function authenticatedSession(request, env) {   const authorization = requ
     Number.isFinite(Date.parse(value.timestampIso));
 }
 
-export async function onRequestGet({request, env}) { if (!env.DB) return jsonResponse({error: 'Banco de dados não configurado.'}, 503); const session = await authenticatedSession(request, env); if (!session) return jsonResponse({error: 'Sessão expirada ou não autenticada.'}, 401);
-  const visibleIds = await visibleActivityIds(env, session); const url = new URL(request.url);
-  if (url.searchParams.get('format') === 'table') { if (visibleIds) return jsonResponse({error: 'Acesso não autorizado.'}, 403);
+export async function onRequestGet({request, env}) {
+  if (!env.DB) return jsonResponse({error: 'Banco de dados não configurado.'}, 503);
+  const session = await authenticatedSession(request, env);
+  if (!session) return jsonResponse({error: 'Sessão expirada ou não autenticada.'}, 401);
+  const visibleIds = await visibleActivityIds(env, session);
+  const url = new URL(request.url);
+  if (url.searchParams.get('format') === 'table') {
+    if (visibleIds) return jsonResponse({error: 'Acesso não autorizado.'}, 403);
     const {results} = await env.DB.prepare(
       'SELECT * FROM Logs_completos ORDER BY "Log ID" DESC'
     ).all();
@@ -49,11 +123,17 @@ export async function onRequestGet({request, env}) { if (!env.DB) return jsonRes
     'SELECT payload_json FROM demand_logs ORDER BY timestamp_iso DESC, log_id DESC'
   ).all();
 
-  const logs = results.map((row) => JSON.parse(row.payload_json)).filter((log) => !visibleIds || visibleIds.has(log.activityId));
+  const logs = results
+    .map((row) => JSON.parse(row.payload_json))
+    .filter((log) => !visibleIds || visibleIds.has(log.activityId));
   return jsonResponse(logs);
 }
 
-export async function onRequestPost({request, env}) { if (!env.DB) return jsonResponse({error: 'Banco de dados não configurado.'}, 503); const session = await authenticatedSession(request, env); if (!session) return jsonResponse({error: 'Sessão expirada ou não autenticada.'}, 401); const visibleIds = await visibleActivityIds(env, session);
+export async function onRequestPost({request, env}) {
+  if (!env.DB) return jsonResponse({error: 'Banco de dados não configurado.'}, 503);
+  const session = await authenticatedSession(request, env);
+  if (!session) return jsonResponse({error: 'Sessão expirada ou não autenticada.'}, 401);
+  const visibleIds = await visibleActivityIds(env, session);
   let body;
   try {
     body = await request.json();
@@ -70,7 +150,10 @@ export async function onRequestPost({request, env}) { if (!env.DB) return jsonRe
   if (!body.logs.every(isLogEntry)) {
     return jsonResponse({error: 'Um ou mais registros de Log são inválidos.'}, 400);
   }
-  if (visibleIds && !body.logs.every(log => visibleIds.has(log.activityId))) return jsonResponse({error: 'Você não pode sincronizar Logs fora do seu grupo.'}, 403); if (body.logs.length === 0) {
+  if (visibleIds && !body.logs.every((log) => visibleIds.has(log.activityId))) {
+    return jsonResponse({error: 'Você não pode sincronizar Logs fora do seu grupo.'}, 403);
+  }
+  if (body.logs.length === 0) {
     return jsonResponse({stored: 0});
   }
 

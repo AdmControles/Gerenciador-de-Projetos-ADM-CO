@@ -94,8 +94,8 @@ async function userSummary(env, user) {
 }
 async function adminUser(env, user) {
   const summary = await userSummary(env, user);
-  const currentPasswordDisplay = user.encrypted_password ? (await decryptPassword(user.encrypted_password, env.PORTAL_PASSWORD_KEY)) || 'Senha cadastrada (protegida)' : 'Senha inicial padrão do Ponto Focal';
-  return {...summary, currentPasswordDisplay, usesDefaultInitialPassword: Boolean(user.uses_default_initial_password)};
+  
+  return {...summary, usesDefaultInitialPassword: Boolean(user.uses_default_initial_password)};
 }
 async function visibleEmails(env, user) {
   const summary = await userSummary(env, user);

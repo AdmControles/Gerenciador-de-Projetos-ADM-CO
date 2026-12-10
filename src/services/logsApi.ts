@@ -55,14 +55,35 @@ export async function storeCloudLogs(logs: DemandLogEntry[]): Promise<void> {
   }
 }
 
-export async function deleteCloudLog(logId: string): Promise<void> {
-  try {
-    await fetch(`${LOGS_API}/${encodeURIComponent(logId)}`, {
-      method: 'DELETE',
-      headers: {Accept: 'application/json'},
-    });
-  } catch {
-    // Best-effort sync when backend supports deletion
+export async function deleteCloudLog(
+  logId: string,
+  authToken: string | null
+): Promise<void> {
+  if (!authToken) {
+    throw new Error('Sua sessão expirou. Entre novamente para excluir o Log.');
+  }
+
+  const response = await fetch(LOGS_API, {
+    method: 'DELETE',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${authToken}`,
+    },
+    body: JSON.stringify({id: logId}),
+  });
+
+  if (!response.ok) {
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    const message = isRecord(payload) && typeof payload.error === 'string'
+      ? payload.error
+      : 'Falha ao excluir o Log do banco de dados.';
+    throw new Error(message);
   }
 }
 

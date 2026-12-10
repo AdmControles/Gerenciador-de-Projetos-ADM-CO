@@ -126,7 +126,8 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    if (!authToken) return; const initializeCloudLogs = async () => {
+    if (!authToken) return;
+    const initializeCloudLogs = async () => {
       try {
         const cloudLogs = await fetchCloudLogs(authToken);
         if (cancelled) return;

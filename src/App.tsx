@@ -393,12 +393,31 @@ export default function App() {
     return true;
   };
 
-  const handleDeleteLogRow = (logId: string) => {
+  const handleDeleteLogRow = async (logId: string): Promise<boolean> => {
+    if (!logsBackendReady || !authToken) {
+      setLogsBackendError(
+        'Não foi possível excluir o Log porque o banco de dados ou a sessão não estão disponíveis.'
+      );
+      return false;
+    }
+
     const result = deleteLogEntryById(logs, logId);
     if (!result.deleted) return false;
+
+    try {
+      await deleteCloudLog(logId, authToken);
+    } catch (error) {
+      setLogsBackendError(
+        error instanceof Error
+          ? error.message
+          : 'Falha ao excluir o Log do banco de dados.'
+      );
+      return false;
+    }
+
     setLogs(result.logs);
     persistedLogIdsRef.current.delete(logId);
-    void deleteCloudLog(logId);
+    setLogsBackendError(null);
     return true;
   };
 

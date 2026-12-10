@@ -23,7 +23,8 @@ function isDemandLogEntry(value: unknown): value is DemandLogEntry {
     Number.isFinite(value.diasPrevistos) && (value.motivoCorrecao === undefined || typeof value.motivoCorrecao === 'string');
 }
 
-export async function fetchCloudLogs(authToken: string): Promise<DemandLogEntry[]> { if (!authToken) throw new Error('Sua sessão expirou. Entre novamente para sincronizar os Logs.');
+export async function fetchCloudLogs(authToken: string): Promise<DemandLogEntry[]> {
+  if (!authToken) throw new Error('Sua sessão expirou. Entre novamente para sincronizar os Logs.');
   const response = await fetch(LOGS_API, {
     headers: {Accept: 'application/json', Authorization: `Bearer ${authToken}`},
   });
@@ -38,7 +39,8 @@ export async function fetchCloudLogs(authToken: string): Promise<DemandLogEntry[
   return payload;
 }
 
-export async function storeCloudLogs(logs: DemandLogEntry[], authToken: string): Promise<void> { if (!authToken) throw new Error('Sua sessão expirou. Entre novamente para sincronizar os Logs.');
+export async function storeCloudLogs(logs: DemandLogEntry[], authToken: string): Promise<void> {
+  if (!authToken) throw new Error('Sua sessão expirou. Entre novamente para sincronizar os Logs.');
   for (let offset = 0; offset < logs.length; offset += MAX_LOGS_PER_REQUEST) {
     const batch = logs.slice(offset, offset + MAX_LOGS_PER_REQUEST);
     const response = await fetch(LOGS_API, {
@@ -87,7 +89,8 @@ export async function deleteCloudLog(
   }
 }
 
-export async function deleteCloudLogsByActivity(activityId: number, authToken: string | null): Promise<void> { if (!authToken) return;
+export async function deleteCloudLogsByActivity(activityId: number, authToken: string | null): Promise<void> {
+  if (!authToken) return;
   try {
     await fetch(`${LOGS_API}/activity/${encodeURIComponent(String(activityId))}`, {
       method: 'DELETE',

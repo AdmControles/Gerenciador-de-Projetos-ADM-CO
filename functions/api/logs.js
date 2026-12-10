@@ -87,3 +87,57 @@ export async function onRequestPost({request, env}) {
   await env.DB.batch(statements);
   return jsonResponse({stored: body.logs.length});
 }
+
+export async function onRequestDelete({request, env}) {
+  if (!env.DB) {
+    return jsonResponse({error: 'Banco de dados não configurado.'}, 503);
+  }
+
+  const authorization = request.headers.get('authorization') || '';
+  if (!authorization.startsWith('Bearer ')) {
+    return jsonResponse({error: 'Sessão expirada ou não autenticada.'}, 401);
+  }
+
+  const token = authorization.slice(7).trim();
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(token)
+  );
+  const tokenHash = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('');
+  const session = await env.DB.prepare(
+    'SELECT role, expires_at_ms FROM portal_sessions WHERE token_hash = ?'
+  ).bind(tokenHash).first();
+
+  if (!session || session.expires_at_ms <= Date.now()) {
+    if (session) {
+      await env.DB.prepare(
+        'DELETE FROM portal_sessions WHERE token_hash = ?'
+      ).bind(tokenHash).run();
+    }
+    return jsonResponse({error: 'Sessão expirada ou não autenticada.'}, 401);
+  }
+  if (!['desenvolvedor', 'admin'].includes(session.role)) {
+    return jsonResponse(
+      {error: 'A exclusão de Logs é restrita ao Dev ou KeyUser.'},
+      403
+    );
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({error: 'Corpo JSON inválido.'}, 400);
+  }
+
+  if (!isRecord(body) || typeof body.id !== 'string' || !body.id.trim() || body.id.length > 128) {
+    return jsonResponse({error: 'Informe um identificador de Log válido.'}, 400);
+  }
+
+  await env.DB.prepare('DELETE FROM demand_logs WHERE id = ?')
+    .bind(body.id.trim())
+    .run();
+  return jsonResponse({deleted: true});
+}

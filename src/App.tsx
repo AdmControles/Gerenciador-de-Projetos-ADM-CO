@@ -126,9 +126,9 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    const initializeCloudLogs = async () => {
+    if (!authToken) return; const initializeCloudLogs = async () => {
       try {
-        const cloudLogs = await fetchCloudLogs();
+        const cloudLogs = await fetchCloudLogs(authToken);
         if (cancelled) return;
 
         if (cloudLogs.length > 0) {
@@ -154,17 +154,17 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [authToken]);
 
   useEffect(() => {
-    if (!logsBackendReady) return;
+    if (!logsBackendReady || !authToken) return;
     const pendingLogs = logs.filter((log) => !persistedLogIdsRef.current.has(log.id));
     if (pendingLogs.length === 0) return;
 
     let cancelled = false;
     const persistPendingLogs = async () => {
       try {
-        await storeCloudLogs(pendingLogs);
+        await storeCloudLogs(pendingLogs, authToken);
         if (cancelled) return;
         pendingLogs.forEach((log) => persistedLogIdsRef.current.add(log.id));
         setLogsBackendError(null);
@@ -181,7 +181,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [logs, logsBackendReady]);
+  }, [logs, logsBackendReady, authToken]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = themeId;
@@ -369,7 +369,7 @@ export default function App() {
         (l) => l.activityId === activityId
       );
       if (updatedForActivity.length > 0) {
-        void storeCloudLogs(updatedForActivity);
+        void storeCloudLogs(updatedForActivity, authToken);
       }
     }
     return true;

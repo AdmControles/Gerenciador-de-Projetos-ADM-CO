@@ -87,11 +87,11 @@ export async function deleteCloudLog(
   }
 }
 
-export async function deleteCloudLogsByActivity(activityId: number): Promise<void> {
+export async function deleteCloudLogsByActivity(activityId: number, authToken: string | null): Promise<void> { if (!authToken) return;
   try {
     await fetch(`${LOGS_API}/activity/${encodeURIComponent(String(activityId))}`, {
       method: 'DELETE',
-      headers: {Accept: 'application/json'},
+      headers: {Accept: 'application/json', Authorization: `Bearer ${authToken}`},
     });
   } catch {
     // Best-effort sync when backend supports deletion

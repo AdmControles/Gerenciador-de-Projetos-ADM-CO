@@ -14,7 +14,7 @@ function isRecord(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isLogEntry(value) {
+async function authenticatedSession(request, env) {   const authorization = request.headers.get('authorization') || '';   if (!authorization.startsWith('Bearer ')) return null;    const token = authorization.slice(7).trim();   if (!token) return null;   const digest = await crypto.subtle.digest(     'SHA-256',     new TextEncoder().encode(token)   );   const tokenHash = Array.from(new Uint8Array(digest), byte =>     byte.toString(16).padStart(2, '0')   ).join('');   const session = await env.DB.prepare(     'SELECT subject, role, expires_at_ms FROM portal_sessions WHERE token_hash = ?'   ).bind(tokenHash).first();   if (!session) return null;    if (Number(session.expires_at_ms) <= Date.now()) {     await env.DB.prepare('DELETE FROM portal_sessions WHERE token_hash = ?')       .bind(tokenHash)       .run();     return null;   }    if (session.role === 'ponto_focal') {     const access = await env.DB.prepare(       'SELECT u.access_enabled, g.access_enabled AS group_access_enabled FROM portal_users u JOIN portal_groups g ON g.id = u.group_id WHERE u.id = ?'     ).bind(session.subject).first();     if (!access || !Number(access.access_enabled) || !Number(access.group_access_enabled)) return null;   }    return session; }  function isLogEntry(value) {
   if (!isRecord(value)) return false;
 
   const stringLimits = {
@@ -36,7 +36,7 @@ function isLogEntry(value) {
     Number.isFinite(Date.parse(value.timestampIso));
 }
 
-export async function onRequestGet({request, env}) {
+export async function onRequestGet({request, env}) { if (!env.DB) return jsonResponse({error: 'Banco de dados não configurado.'}, 503); const session = await authenticatedSession(request, env); if (!session) return jsonResponse({error: 'Sessão expirada ou não autenticada.'}, 401);
   const url = new URL(request.url);
   if (url.searchParams.get('format') === 'table') {
     const {results} = await env.DB.prepare(
@@ -53,7 +53,7 @@ export async function onRequestGet({request, env}) {
   return jsonResponse(logs);
 }
 
-export async function onRequestPost({request, env}) {
+export async function onRequestPost({request, env}) { if (!env.DB) return jsonResponse({error: 'Banco de dados não configurado.'}, 503); const session = await authenticatedSession(request, env); if (!session) return jsonResponse({error: 'Sessão expirada ou não autenticada.'}, 401);
   let body;
   try {
     body = await request.json();

@@ -55,7 +55,7 @@ interface LogsViewProps {
     }
   ) => boolean;
   onDeleteDemandById: (activityId: number) => boolean;
-  onDeleteLogRow: (logId: string) => boolean;
+  onDeleteLogRow: (logId: string) => Promise<boolean>;
 }
 
 type DeleteTarget =
@@ -457,11 +457,11 @@ export const LogsView: React.FC<LogsViewProps> = ({
     }
   };
 
-  const handleExecutePermanentDelete = () => {
+  const handleExecutePermanentDelete = async () => {
     if (!deleteTarget) return;
 
     if (deleteTarget.kind === 'line') {
-      const ok = onDeleteLogRow(deleteTarget.logId);
+      let deletionError: string | null = null; setDeletePasswordChecking(true); const ok = await onDeleteLogRow(deleteTarget.logId).catch((error) => { deletionError = error instanceof Error ? error.message : 'Falha ao excluir o Log do banco de dados.'; return false; }); setDeletePasswordChecking(false); if (!ok) { setDeletePasswordError(deletionError || 'Não foi possível excluir o Log do banco de dados.'); return; }
       if (ok) {
         setSelectedLogId(null);
         setEditedTitle('');
@@ -1257,7 +1257,7 @@ export const LogsView: React.FC<LogsViewProps> = ({
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                {deletePasswordError && <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{deletePasswordError}</p>} <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={closeDeleteModal}
@@ -1267,11 +1267,11 @@ export const LogsView: React.FC<LogsViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={handleExecutePermanentDelete}
+                    onClick={handleExecutePermanentDelete}                     disabled={deletePasswordChecking}
                     className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    Sim, excluir permanentemente
+                    {deletePasswordChecking ? 'Excluindo...' : 'Sim, excluir permanentemente'}
                   </button>
                 </div>
               </div>

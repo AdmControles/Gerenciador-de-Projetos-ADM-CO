@@ -2229,7 +2229,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                                     <div className="flex items-center gap-1.5">
                                       <span className="font-mono text-[11px] text-slate-800">
                                         {isRevealed
-                                          ? user.usesDefaultInitialPassword ? 'Senha inicial padrão' : 'Senha cadastrada'
+                                          ? (user.usesDefaultInitialPassword
+                                            ? 'Senha inicial padrão'
+                                            : 'Senha cadastrada')
                                           : '••••••••'}
                                       </span>
                                       <button

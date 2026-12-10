@@ -2229,7 +2229,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                                     <div className="flex items-center gap-1.5">
                                       <span className="font-mono text-[11px] text-slate-800">
                                         {isRevealed
-                                          ? user.currentPasswordDisplay
+                                          ? (user.usesDefaultInitialPassword
+                                            ? 'Senha inicial padrão'
+                                            : 'Senha cadastrada')
                                           : '••••••••'}
                                       </span>
                                       <button
@@ -2239,13 +2241,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                                         }
                                         aria-label={
                                           isRevealed
-                                            ? 'Ocultar senha atual'
-                                            : 'Ver senha atual'
+                                            ? 'Ocultar status da senha'
+                                            : 'Ver status da senha'
                                         }
                                         title={
                                           isRevealed
-                                            ? 'Ocultar senha'
-                                            : 'Revelar senha atual'
+                                            ? 'Ocultar status da senha'
+                                            : 'Revelar status da senha'
                                         }
                                         className="p-1 text-slate-400 hover:text-[#0F2B5B] rounded"
                                       >

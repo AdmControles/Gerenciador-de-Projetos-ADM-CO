@@ -212,6 +212,6 @@ export interface PortalUserSummary {
 }
 
 export interface PortalAdminUserRecord extends PortalUserSummary {
-  currentPasswordDisplay: string;
+
   usesDefaultInitialPassword: boolean;
 }

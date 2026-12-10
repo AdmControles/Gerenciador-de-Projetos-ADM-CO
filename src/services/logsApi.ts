@@ -23,9 +23,10 @@ function isDemandLogEntry(value: unknown): value is DemandLogEntry {
     Number.isFinite(value.diasPrevistos) && (value.motivoCorrecao === undefined || typeof value.motivoCorrecao === 'string');
 }
 
-export async function fetchCloudLogs(): Promise<DemandLogEntry[]> {
+export async function fetchCloudLogs(authToken: string): Promise<DemandLogEntry[]> {
+  if (!authToken) throw new Error('Sua sessão expirou. Entre novamente para sincronizar os Logs.');
   const response = await fetch(LOGS_API, {
-    headers: {Accept: 'application/json'},
+    headers: {Accept: 'application/json', Authorization: `Bearer ${authToken}`},
   });
   if (!response.ok) {
     throw new Error('Falha ao carregar os Logs da nuvem.');
@@ -38,14 +39,15 @@ export async function fetchCloudLogs(): Promise<DemandLogEntry[]> {
   return payload;
 }
 
-export async function storeCloudLogs(logs: DemandLogEntry[]): Promise<void> {
+export async function storeCloudLogs(logs: DemandLogEntry[], authToken: string): Promise<void> {
+  if (!authToken) throw new Error('Sua sessão expirou. Entre novamente para sincronizar os Logs.');
   for (let offset = 0; offset < logs.length; offset += MAX_LOGS_PER_REQUEST) {
     const batch = logs.slice(offset, offset + MAX_LOGS_PER_REQUEST);
     const response = await fetch(LOGS_API, {
       method: 'POST',
       headers: {
         Accept: 'application/json',
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/json', Authorization: `Bearer ${authToken}`,
       },
       body: JSON.stringify({logs: batch}),
     });
@@ -87,11 +89,12 @@ export async function deleteCloudLog(
   }
 }
 
-export async function deleteCloudLogsByActivity(activityId: number): Promise<void> {
+export async function deleteCloudLogsByActivity(activityId: number, authToken: string | null): Promise<void> {
+  if (!authToken) return;
   try {
     await fetch(`${LOGS_API}/activity/${encodeURIComponent(String(activityId))}`, {
       method: 'DELETE',
-      headers: {Accept: 'application/json'},
+      headers: {Accept: 'application/json', Authorization: `Bearer ${authToken}`},
     });
   } catch {
     // Best-effort sync when backend supports deletion

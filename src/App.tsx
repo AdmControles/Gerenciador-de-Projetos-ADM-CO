@@ -364,7 +364,7 @@ export default function App() {
     setDemands(result.demands);
     setLogs(result.logs);
     setPriorityRequests(result.requests);
-    if (logsBackendReady) {
+    if (logsBackendReady && authToken) {
       const updatedForActivity = result.logs.filter(
         (l) => l.activityId === activityId
       );
@@ -389,7 +389,7 @@ export default function App() {
     logs
       .filter((l) => l.activityId === activityId)
       .forEach((l) => persistedLogIdsRef.current.delete(l.id));
-    void deleteCloudLogsByActivity(activityId);
+    void deleteCloudLogsByActivity(activityId, authToken);
     return true;
   };
 
